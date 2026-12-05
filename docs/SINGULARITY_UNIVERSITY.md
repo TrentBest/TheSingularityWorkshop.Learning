@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Singularity University is the Learning Center's campus metaphor for learning The Singularity Workshop by solving a problem. It is located within the larger Singularity City vision described by the WebPage project.
+Singularity University is the Learning Center's campus prototype for learning The Singularity Workshop by solving a problem. Its relationship to the larger Singularity City remains provisional until the City source supplies an authoritative place identity and revision.
 
 The Pages home opens directly into a full-screen first-person walk. The learner moves with WASD and mouse look, inspects a building in-world, chooses a course there, and can open an optional campus map without leaving the scene. Source links remain available from a course when the learner wants deeper implementation reading.
 
@@ -38,7 +38,7 @@ This is an executable GPU backend proof connected to Visualize's public frame/re
 
 ## The boundary between source and experience
 
-The WebPage catalog currently marks `city-university` / University Quarter as a future district. This Learning Center is a browser-based educational prototype inspired by those cataloged places. It does not claim that the entire Singularity City runtime or a finished university has been composed and deployed.
+The WebPage catalog currently marks `city-university` / University Quarter as a future district. This Learning Center is a browser-based educational prototype inspired by the University vision. Its campus layout is generated from WebPage's campus catalog, but the Learning experience does not establish a canonical City district or prove that the entire Singularity City runtime or a finished university has been composed and deployed.
 
 The campus catalog layout and named places come from WebPage. Student movement and ambient campus prompts are a local deterministic presentation simulation, not observations of real users or a live crowd simulation. The WebGPU campus renderer depth-tests its low-poly surfaces. The optional map remains a generated SVG artifact.
 
@@ -46,9 +46,9 @@ The existing Education page in WebPage describes shared lessons, lesson blocks, 
 
 ## FSM_UserIO interaction boundary
 
-First-person campus actions create `SemanticIntent` values and record them into same-tab `sessionStorage` under `tsw.fsm-userio.trace.v1`. Inspecting a learning space and enrolling emit semantic action names; the host validates supported course IDs. Enrollment choices appear in the FSM_API showcase when opened from a course door.
+First-person campus actions create `SemanticIntent`-shaped records and write them into same-tab `sessionStorage` under `tsw.fsm-userio.trace.v1`. The Learning-owned browser bridge records the action name and a null protocol identifier; it does not invoke the full FSM_UserIO runtime input pipeline. The Behavior Lab reads that session trace and reconstructs semantic intent values for its enrollment display.
 
-This demonstrates input crossing from browser controls through FSM_UserIO into the .NET host, while Visualize renders the changing first-person camera frames. The browser session is temporary; there is no account, server-side enrollment, durable course progress, or network submission.
+The lab's behavior transitions are executed by FSM_API in the .NET host. This is a real FSM_API exercise connected to a Learning-owned browser/session handoff, not proof of end-to-end FSM_UserIO runtime integration. Visualize renders the changing first-person camera frames. The browser session is temporary; there is no account, server-side enrollment, durable course progress, or network submission.
 
 ## Course design contract
 
