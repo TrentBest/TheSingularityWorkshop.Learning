@@ -65,7 +65,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: TrentBest/FSM_UserIO
-          ref: master
+          ref: development
           path: fsm-userio-source
 
       - name: Install .NET 10 for the Physics, Visualize, and UserIO models
