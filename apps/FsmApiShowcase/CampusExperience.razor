@@ -548,12 +548,17 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
-    private void OpenClassroom()
+    private async Task OpenClassroom()
     {
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
+        await RenderScene();
     }
-    private void CloseClassroom() => _classroomOpen = false;
+    private async Task CloseClassroom()
+    {
+        _classroomOpen = false;
+        await RenderScene();
+    }
     private string LessonActionClass(string action) => _lessonActions.Contains(action) ? "lesson-action lesson-done" : "lesson-action";
     private string MeaningDefinedClass => LessonActionClass("MeaningDefined");
     private string HandoffInspectedClass => LessonActionClass("HandoffInspected");
