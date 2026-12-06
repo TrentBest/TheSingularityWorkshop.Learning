@@ -91,6 +91,32 @@ else
         </section>
 
         <section class="lab">
+            <section class="practical-challenge" aria-labelledby="practical-challenge-title">
+                <div class="challenge-copy">
+                    <span class="eyebrow">FIELD EXERCISE · LIVE FSM_API</span>
+                    <h2 id="practical-challenge-title">Bring Sparrow from Patrol to Attack.</h2>
+                    <p>Focus Sparrow. Detect a target, advance the processing group, then close the distance and tick again until the real state machine enters <strong>Attack</strong>.</p>
+                    <ol>
+                        <li>Spot target → tick → observe <strong>Chase</strong>.</li>
+                        <li>Close distance or let Chase reduce it → tick again.</li>
+                        <li>Inspect the transition evidence below.</li>
+                    </ol>
+                </div>
+                <div class="challenge-proof">
+                    <span class="challenge-label">SPARROW · LIVE STATE</span>
+                    <strong class="state-pill @StateClass(Sparrow.Handle.CurrentState)">@Sparrow.Handle.CurrentState</strong>
+                    <span class="challenge-meta">@Sparrow.TransitionCount transitions · range @Sparrow.Distance.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                    @if (HasDemonstratedGuardedPath)
+                    {
+                        <span class="challenge-success" role="status">✓ Guarded Patrol → Chase → Attack path observed</span>
+                    }
+                    else
+                    {
+                        <span class="challenge-pending">Awaiting both Chase and Attack entry evidence</span>
+                    }
+                    <button class="challenge-focus" @onclick="() => SelectAgent(1)">Focus Sparrow in the workbench</button>
+                </div>
+            </section>
             <div class="lab-heading">
                 <div><div class="eyebrow">01 / Watch the behavior</div><h2>What should the agent do next?</h2></div>
                 <div class="tick-console"><span class="tick-label">PROCESSING GROUP</span><code>SentinelSquad</code><span class="tick-count">tick @_tick.ToString("D2", CultureInfo.InvariantCulture)</span></div>
@@ -224,6 +250,10 @@ else
     private readonly List<AgentContext> _agents = [];
     private AgentContext SelectedAgent => _agents.FirstOrDefault(agent => agent.Id == _selectedId)
         ?? throw new InvalidOperationException("The selected agent must exist before rendering the behavior lab.");
+    private AgentContext Sparrow => _agents.FirstOrDefault(agent => agent.Id == 1)
+        ?? throw new InvalidOperationException("Sparrow must exist before rendering the practical challenge.");
+    private bool HasDemonstratedGuardedPath =>
+        Sparrow.EnteredStates.Contains("Chase") && Sparrow.EnteredStates.Contains("Attack");
 
     private static readonly StateNode[] _stateNodes =
     [
@@ -411,6 +441,7 @@ else
     {
         var agent = (AgentContext)context;
         agent.TransitionCount++;
+        agent.EnteredStates.Add(state);
         AddEvent(agent, $"onEnter · {state}");
     }
 
@@ -450,6 +481,7 @@ else
             Color = color;
             Distance = distance;
             Events = [];
+            EnteredStates = new(StringComparer.Ordinal);
             IsValid = true;
         }
 
@@ -464,6 +496,7 @@ else
         public double Distance { get; set; }
         public int TickCount { get; set; }
         public int TransitionCount { get; set; }
+        public HashSet<string> EnteredStates { get; }
         public int PatrolTicks { get; set; }
         public int ChaseTicks { get; set; }
         public int AttackTicks { get; set; }
