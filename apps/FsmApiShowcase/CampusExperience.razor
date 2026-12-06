@@ -135,8 +135,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private Visualizer? _visualizer;
     private readonly VisualizerResourceCatalog _resources = new();
     private readonly List<FaceTriangle> _triangles = [];
+    private readonly List<FaceTriangle> _classroomTriangles = [];
     private readonly List<VisualizerInstance> _treeInstances = [];
     private int _indexCount;
+    private int _classroomIndexCount;
     private int _treeIndexCount;
     private readonly List<Building> _buildings = [];
     private readonly HashSet<string> _enrolled = new(StringComparer.Ordinal);
@@ -177,6 +179,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         {
             var json = await JS.InvokeAsync<string>("learningCampusInput.fetchCatalog");
             LoadCatalog(json);
+            BuildClassroomMesh();
             BuildVisualizerGeometry();
             _gpuBackend = new CampusWebGpuBackend(JS);
             await _gpuBackend.InitializeAsync("campus-gpu-canvas");
@@ -273,11 +276,41 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         }
     }
 
+    private void BuildClassroomMesh()
+    {
+        _classroomTriangles.Clear();
+        // A dedicated, open-front workshop interior is rendered as its own Visualizer geometry.
+        AddBox(_classroomTriangles, -10f, 0f, -11f, 20f, .24f, 22f, "#34453f", "#b99b69");
+        AddBox(_classroomTriangles, -10f, .2f, -11f, 20f, 8f, .35f, "#354b4a", "#d8c58b");
+        AddBox(_classroomTriangles, -10f, .2f, -11f, .35f, 8f, 22f, "#263b3d", "#9bc9b3");
+        AddBox(_classroomTriangles, 9.65f, .2f, -11f, .35f, 8f, 22f, "#263b3d", "#9bc9b3");
+        AddBox(_classroomTriangles, -4.2f, 3.1f, -10.55f, 8.4f, 2.6f, .16f, "#132a30", "#9be4ae");
+        AddBox(_classroomTriangles, -3.5f, 3.55f, -10.35f, 7f, .08f, .08f, "#c5d6b6", "#f0cf78");
+        AddBox(_classroomTriangles, -1.25f, .15f, -7.4f, 2.5f, 1.35f, 1.25f, "#4b5e54", "#e6c778");
+        AddBox(_classroomTriangles, -4.1f, .2f, -8.8f, .85f, 2.35f, .7f, "#5b7770", "#a4e5a9");
+        AddBox(_classroomTriangles, -4.02f, 2.55f, -8.72f, .68f, .68f, .62f, "#d8bd96", "#f3d582");
+        for (var row = 0; row < 2; row++)
+            for (var column = 0; column < 4; column++)
+            {
+                var x = -6.5f + column * 4.25f;
+                var z = -1.2f - row * 4.1f;
+                AddBox(_classroomTriangles, x, .92f, z, 2.1f, .16f, 1.15f, "#6d6551", "#d8bc86");
+                AddBox(_classroomTriangles, x + .12f, .08f, z + .1f, .14f, .86f, .14f, "#46534c", "#b99b69");
+                AddBox(_classroomTriangles, x + 1.82f, .08f, z + .1f, .14f, .86f, .14f, "#46534c", "#b99b69");
+                AddBox(_classroomTriangles, x + .12f, .08f, z + .92f, .14f, .86f, .14f, "#46534c", "#b99b69");
+                AddBox(_classroomTriangles, x + 1.82f, .08f, z + .92f, .14f, .86f, .14f, "#46534c", "#b99b69");
+            }
+    }
+
     private void BuildVisualizerGeometry()
     {
         var campusGeometry = CreateGeometry(1, _triangles);
         _indexCount = campusGeometry.Indices.Count;
         _resources.SetGeometry(new VisualizerResourceId(1), campusGeometry);
+
+        var classroomGeometry = CreateGeometry(1, _classroomTriangles);
+        _classroomIndexCount = classroomGeometry.Indices.Count;
+        _resources.SetGeometry(new VisualizerResourceId(5), classroomGeometry);
 
         // One reusable tree mesh is drawn eighteen times through Visualize's instance contract.
         var treeTriangles = new List<FaceTriangle>();
@@ -342,18 +375,24 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         var geometryId = new VisualizerResourceId(1);
         var materialId = new VisualizerResourceId(2);
 
-        var camera = new Vector3(_playerX, 1.68f, _playerZ);
-        var forward = new Vector3(MathF.Sin(_yaw), 0, -MathF.Cos(_yaw));
+        var camera = _classroomOpen ? new Vector3(0, 1.68f, 8.4f) : new Vector3(_playerX, 1.68f, _playerZ);
+        var forward = _classroomOpen ? new Vector3(0, 0, -1) : new Vector3(MathF.Sin(_yaw), 0, -MathF.Cos(_yaw));
         var view = Matrix4x4.CreateLookAt(camera, camera + forward, Vector3.UnitY);
         var aspect = await JS.InvokeAsync<float>("learningCampusGpu.getAspect", "campus-gpu-canvas");
         var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3f, Math.Max(.2f, aspect), .12f, 100f);
-        var commands = new List<VisualizerDrawCommand>
-        {
-            new(geometryId, materialId, Matrix4x4.Identity, _indexCount, 0, 0,
-                VisualizerRepresentation.Near),
-            new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
-                VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count)
-        };
+        var commands = _classroomOpen
+            ? new List<VisualizerDrawCommand>
+            {
+                new(new VisualizerResourceId(5), materialId, Matrix4x4.Identity, _classroomIndexCount, 0, 0,
+                    VisualizerRepresentation.Near)
+            }
+            : new List<VisualizerDrawCommand>
+            {
+                new(geometryId, materialId, Matrix4x4.Identity, _indexCount, 0, 0,
+                    VisualizerRepresentation.Near),
+                new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
+                    VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count)
+            };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
         await _visualizer!.RenderAsync(frame);
 
