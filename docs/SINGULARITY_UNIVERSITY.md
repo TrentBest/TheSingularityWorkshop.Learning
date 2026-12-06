@@ -50,6 +50,8 @@ First-person campus actions create `SemanticIntent`-shaped records and write the
 
 The lab's behavior transitions are executed by FSM_API in the .NET host. This is a real FSM_API exercise connected to a Learning-owned browser/session handoff, not proof of end-to-end FSM_UserIO runtime integration. Visualize renders the changing first-person camera frames. The browser session is temporary; there is no account, server-side enrollment, durable course progress, or network submission.
 
+The existing `fsm-userio` campus destination now includes a short guided workbench orientation. Its explicitly scripted guide (ORA) presents three learner checkpoints: name the requested meaning, inspect the semantic handoff, and recognize the host's authority boundary. Completing those checkpoints writes Learning-owned milestone records to the same-tab trace and unlocks the existing Behavior Lab. The checkpoints are authored instructional prompts, not a live instructor, an FSM_UserIO runtime invocation, or evidence that the learner has mastered the concepts. The Behavior Lab remains the place where the learner changes agent inputs and observes actual FSM_API state transitions in the .NET host.
+
 ## Course design contract
 
 Each course should follow the FSM_COS documentation standard and make these pieces visible:
