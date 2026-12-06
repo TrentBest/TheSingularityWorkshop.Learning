@@ -52,6 +52,11 @@ The lab's behavior transitions are executed by FSM_API in the .NET host. This is
 
 The existing `fsm-userio` campus destination now includes a short guided workbench orientation. Its explicitly scripted guide (ORA) presents three learner checkpoints: name the requested meaning, inspect the semantic handoff, and recognize the host's authority boundary. Completing those checkpoints writes Learning-owned milestone records to the same-tab trace and unlocks the existing Behavior Lab. The checkpoints are authored instructional prompts, not a live instructor, an FSM_UserIO runtime invocation, or evidence that the learner has mastered the concepts. The Behavior Lab remains the place where the learner changes agent inputs and observes actual FSM_API state transitions in the .NET host.
 
+## Narrative continuity and ownership
+
+Learning owns the pedagogy, course structure, learner checkpoints, and the routes from a lesson into runnable specialist destinations. StoryBuilder owns narrative continuity, world history, and the distinction between established canon, authored propositions, and unresolved questions. The current [StoryBuilder ecosystem story vision](https://github.com/TrentBest/StoryBuilder/blob/development/docs/ECOSYSTEM_STORY_VISION.md) is explicitly a review draft and architectural synthesis; this repository treats it as orientation, not as authority to declare new City places or University canon. City owns authoritative geography and place identity, while specialist repositories remain the source of technical truth and implementation evidence.
+
+The scripted ORA guide in the `fsm-userio` workbench is a Learning-owned instructional voice, not a canonical StoryBuilder character. Any future named instructor, campus history, or in-world institutional lore should be coordinated through StoryBuilder before being presented as shared canon.
 ## Course design contract
 
 Each course should follow the FSM_COS documentation standard and make these pieces visible:
