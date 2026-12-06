@@ -4,6 +4,15 @@
 # ✳️ Singularity University
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.Learning/actions/workflows/sith-policy.yml)
+
+## Branch policy
+
+This repository follows the two-branch Sith policy:
+
+- **`development`** is the active integration branch for current source, dependency integration, builds, tests, and documentation.
+- **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
+
+Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Site deployment, where configured, follows this repository's explicit workflow and does not change the roles of the two branches.
 **Learn the Workshop by living in the problem.**
 
 The Learning Center is a browser-based university prototype set inside the vision of Singularity City. Enter a full-screen, first-person campus. Walk its low-poly quad, find a workshop door, inspect a course, and enroll without leaving the scene.
