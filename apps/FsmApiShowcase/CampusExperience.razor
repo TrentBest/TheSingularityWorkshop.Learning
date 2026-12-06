@@ -93,11 +93,11 @@
                 <p class="guide-line"><strong>ORA · learning guide (scripted)</strong><br />“Before an action can change a world, make its meaning clear. Then carry that meaning to the host that owns the decision.”</p>
                 <p>This short orientation records three learner checkpoints in this browser tab. It does not invoke the FSM_UserIO runtime pipeline; the live state-machine exercise begins in the Behavior Lab.</p>
                 <div class="lesson-checkpoints">
-                    <button class="@LessonActionClass("MeaningDefined")" @onclick="RecordMeaningDefined"><span>01</span><b>Name the intent</b><small>Describe what the user is asking for, not which key was pressed</small></button>
-                    <button class="@LessonActionClass("HandoffInspected")" @onclick="RecordHandoffInspected"><span>02</span><b>Trace the handoff</b><small>Carry the semantic request as data across the interface boundary</small></button>
-                    <button class="@LessonActionClass("BoundaryRecognized")" @onclick="RecordBoundaryRecognized"><span>03</span><b>Respect host authority</b><small>An intent is not permission, successful execution, or durable identity</small></button>
+                    <button class="@MeaningDefinedClass" @onclick="RecordMeaningDefined"><span>01</span><b>Name the intent</b><small>Describe what the user is asking for, not which key was pressed</small></button>
+                    <button class="@HandoffInspectedClass" @onclick="RecordHandoffInspected"><span>02</span><b>Trace the handoff</b><small>Carry the semantic request as data across the interface boundary</small></button>
+                    <button class="@BoundaryRecognizedClass" @onclick="RecordBoundaryRecognized"><span>03</span><b>Respect host authority</b><small>An intent is not permission, successful execution, or durable identity</small></button>
                 </div>
-                <div class="lesson-progress"><span>@_lessonActions.Count / 3 checkpoints recorded</span><div><i style="width:@(_lessonActions.Count * 33.3333)%"></i></div></div>
+                <div class="lesson-progress"><span>@_lessonActions.Count / 3 checkpoints recorded</span><div><i style="width:@LessonProgress%"></i></div></div>
                 <button class="lesson-launch" disabled="@(_lessonActions.Count != 3)" @onclick="ContinueToLab">Continue to the live Behavior Lab <span>↗</span></button>
                 <small class="lesson-footnote">The next room runs FSM_API transitions in the .NET host. This guide and its checkpoints are authored Learning content, not a simulated autonomous instructor.</small>
             </section>
@@ -516,6 +516,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
     private void CloseClassroom() => _classroomOpen = false;
     private string LessonActionClass(string action) => _lessonActions.Contains(action) ? "lesson-action lesson-done" : "lesson-action";
+    private string MeaningDefinedClass => LessonActionClass("MeaningDefined");
+    private string HandoffInspectedClass => LessonActionClass("HandoffInspected");
+    private string BoundaryRecognizedClass => LessonActionClass("BoundaryRecognized");
+    private int LessonProgress => _lessonActions.Count * 100 / 3;
     private void RecordLessonCheckpoint(string action)
     {
         if (_lessonActions.Add(action))
