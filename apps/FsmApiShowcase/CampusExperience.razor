@@ -97,7 +97,7 @@
                     <button class="@LessonActionClass("HandoffInspected")" @onclick="RecordHandoffInspected"><span>02</span><b>Trace the handoff</b><small>Carry the semantic request as data across the interface boundary</small></button>
                     <button class="@LessonActionClass("BoundaryRecognized")" @onclick="RecordBoundaryRecognized"><span>03</span><b>Respect host authority</b><small>An intent is not permission, successful execution, or durable identity</small></button>
                 </div>
-                <div class="lesson-progress"><span>@_lessonActions.Count / 3 checkpoints recorded</span><div><i style="width:@(_lessonActions.Count * 33.3333)%" /></div></div>
+                <div class="lesson-progress"><span>@_lessonActions.Count / 3 checkpoints recorded</span><div><i style="width:@(_lessonActions.Count * 33.3333)%"></i></div></div>
                 <button class="lesson-launch" disabled="@(_lessonActions.Count != 3)" @onclick="ContinueToLab">Continue to the live Behavior Lab <span>↗</span></button>
                 <small class="lesson-footnote">The next room runs FSM_API transitions in the .NET host. This guide and its checkpoints are authored Learning content, not a simulated autonomous instructor.</small>
             </section>
