@@ -24,17 +24,17 @@ else
         <a class="brand" href="https://trentbest.github.io/TheSingularityWorkshop.Learning/" aria-label="Return to the Learning Center">
             <img src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Visualize/development/docs/assets/moniker.svg" alt="The Singularity Workshop" />
         </a>
-        <div class="host-badge"><span class="live-dot"></span> FSM_UserIO → FSM_API · live interaction</div>
+        <div class="host-badge"><span class="live-dot"></span> Learning host → FSM_API · live behavior</div>
     </header>
 
     <section class="userio-trace" aria-labelledby="userio-trace-title">
         <div class="userio-trace-heading">
-            <span class="eyebrow">FSM_UserIO · semantic interaction</span>
+            <span class="eyebrow">SemanticIntent contract · Learning host</span>
             <h2 id="userio-trace-title">Your choices, carried as meaning.</h2>
-            <p>The passage’s browser surface maps actions to <code>SemanticIntent</code>. This .NET app reads those same intents, then applies its own policy before anything executes.</p>
+            <p>The campus bridge stores session-local records shaped like <code>SemanticIntent</code>; this lab reads that trace for display. The controls below create <code>SemanticIntent</code> values in the Learning host, apply the lab’s local demonstration policy, and update agent context before the real FSM_API processing-group tick. This teaches the semantic handoff boundary and exercises FSM_API, but does not invoke the FSM_UserIO runtime input pipeline.</p>
             <a class="userio-source-link" href="https://github.com/TrentBest/FSM_UserIO">Read the FSM_UserIO boundary ↗</a>
         </div>
-        <div class="userio-live-signal"><span>Latest live intent</span><code>@(_lastIntent?.Name ?? "No signal yet")</code></div>
+        <div class="userio-live-signal"><span>Latest lab intent</span><code>@(_lastIntent?.Name ?? "No signal yet")</code></div>
         <div class="userio-intent-list" aria-live="polite">
             @if (_arrivalIntents.Count == 0)
             {
@@ -61,12 +61,12 @@ else
             <div class="userio-trace-heading">
                 <span class="eyebrow">Singularity University · session registration</span>
                 <h2 id="enrollment-title">Your learning plan is on the board.</h2>
-                <p>These course enrollments arrived as semantic user intents from the campus. This is a browser-session demonstration, not a persistent student account.</p>
+                <p>These course enrollments arrived as Learning-owned semantic-intent-shaped session records from the campus bridge. This is a browser-session demonstration, not a persistent student account.</p>
             </div>
             <div class="userio-intent-list">
                 @foreach (var course in _enrolledCourses)
                 {
-                    <span class="userio-intent"><code>@course</code><small>FSM_UserIO accepted</small></span>
+                    <span class="userio-intent"><code>@course</code><small>Learning session recorded</small></span>
                 }
             </div>
         </section>
@@ -381,7 +381,7 @@ else
             return false;
         }
 
-        AddEvent(agent, $"FSM_UserIO · {intent.Name}");
+        AddEvent(agent, $"Learning host · {intent.Name}");
         return true;
     }
 

@@ -55,7 +55,7 @@ This is the learning progression used by the center, not a claim about the archi
 
 ## Enter a real lab
 
-🧪 **[Launch the FSM_API + FSM_UserIO Behavior Lab →](https://trentbest.github.io/TheSingularityWorkshop.Learning/demo/)** — change agent inputs, advance a shared processing group, and inspect real state transitions. Follow the [worked problem from model to proof](docs/PROBLEM_TO_PROOF.md), browse the [technology atlas](docs/TECHNOLOGY_ATLAS.md), explore the [Frontier Lab](https://trentbest.github.io/TheSingularityWorkshop.Learning/frontier.html), or inspect the [interactive Capability Atlas](https://trentbest.github.io/TheSingularityWorkshop.Learning/capabilities.html) for package ownership, examples, source/tests, and evidence boundaries.
+🧪 **[Launch the FSM_API Behavior Lab →](https://trentbest.github.io/TheSingularityWorkshop.Learning/demo/)** — change agent inputs, advance a shared processing group, and inspect real state transitions. The campus handoff is a Learning-owned semantic-intent teaching bridge, not an invocation of the FSM_UserIO runtime input pipeline. Follow the [worked problem from model to proof](docs/PROBLEM_TO_PROOF.md), browse the [technology atlas](docs/TECHNOLOGY_ATLAS.md), explore the [Frontier Lab](https://trentbest.github.io/TheSingularityWorkshop.Learning/frontier.html), or inspect the [interactive Capability Atlas](https://trentbest.github.io/TheSingularityWorkshop.Learning/capabilities.html) for package ownership, examples, source/tests, and evidence boundaries.
 
 ## Standards and sources
 
