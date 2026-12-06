@@ -34,7 +34,7 @@ For the WebGPU renderer proof, use a browser/device with WebGPU enabled. On desk
 
 Each course asks you to do something concrete: give meaning to a click, build a scene from a model, compose a capability, hear a reflected path, design a learner activity, or diagnose a mismatch. Course cards point to the relevant Workshop repositories and current learning guides for deeper reading.
 
-Campus movement and learning actions are routed through FSM_UserIO `SemanticIntent`s. Enrollment is held for this browser session; it does not create a persistent student account.
+Campus movement, course enrollment, and guided-lesson checkpoints are recorded by a Learning-owned browser/session bridge as semantic-intent-shaped events. This is not an invocation of the FSM_UserIO runtime input pipeline. The guided `fsm-userio` workbench hands the learner to the Behavior Lab, where the .NET host executes real FSM_API transitions. Enrollment and lesson checkpoints remain in the current browser tab; there is no persistent student account.
 
 ## A living campus, with clear evidence
 
