@@ -178,7 +178,6 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private readonly List<FaceTriangle> _classroomTriangles = [];
     private readonly List<VisualizerInstance> _treeInstances = [];
     private int _indexCount;
-    private int _classroomIndexCount;
     private int _treeIndexCount;
     private readonly List<Building> _buildings = [];
     private readonly HashSet<string> _enrolled = new(StringComparer.Ordinal);
@@ -575,7 +574,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private Vector2 EntrancePoint(Building building) => building.Id == "fsm-bench"
-        ? new Vector2(building.X, building.Z - building.Depth / 2 - 2f)
+        ? new Vector2(building.X, building.Z - building.Depth / 2 - .8f)
         : new Vector2(building.X, building.Z + building.Depth / 2 + 2f);
 
     private Building? FindNearbyBuilding() =>
