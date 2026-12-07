@@ -297,6 +297,12 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 
         foreach (var b in _buildings)
         {
+            if (b.Id == "fsm-bench")
+            {
+                // The workbench is a walk-in classroom; its interior mesh supplies the shell and doorway.
+                continue;
+            }
+
             AddBox(b.X - b.Width / 2, 0.05f, b.Z - b.Depth / 2, b.Width, b.Height, b.Depth, b.Fill, b.Accent);
             AddBox(b.X - b.Width / 2 - .18f, b.Height - .05f, b.Z - b.Depth / 2 - .18f, b.Width + .36f, .42f, b.Depth + .36f, "#38433f", b.Accent);
             var doorZ = b.Z + b.Depth / 2 + .055f;
@@ -325,6 +331,12 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         AddBox(_classroomTriangles, -10f, .2f, -11f, 20f, 8f, .35f, "#354b4a", "#d8c58b");
         AddBox(_classroomTriangles, -10f, .2f, -11f, .35f, 8f, 22f, "#263b3d", "#9bc9b3");
         AddBox(_classroomTriangles, 9.65f, .2f, -11f, .35f, 8f, 22f, "#263b3d", "#9bc9b3");
+        // The catalog's FSM Workbench entrance is on its north (negative-Z) edge.
+        // This front wall leaves a centered, human-scale doorway into the room.
+        AddBox(_classroomTriangles, -10f, .2f, 10.65f, 5.9f, 3.2f, .35f, "#354b4a", "#d8c58b");
+        AddBox(_classroomTriangles, 4.1f, .2f, 10.65f, 5.9f, 3.2f, .35f, "#354b4a", "#d8c58b");
+        AddBox(_classroomTriangles, -4.1f, 2.7f, 10.65f, 8.2f, .7f, .35f, "#354b4a", "#d8c58b");
+        AddBox(_classroomTriangles, -4.1f, .02f, 10.55f, 8.2f, .12f, .55f, "#b99b69", "#f0cf78");
         AddBox(_classroomTriangles, -4.2f, 3.1f, -10.55f, 8.4f, 2.6f, .16f, "#132a30", "#9be4ae");
         AddBox(_classroomTriangles, -3.5f, 3.55f, -10.35f, 7f, .08f, .08f, "#c5d6b6", "#f0cf78");
         AddBox(_classroomTriangles, -1.25f, .15f, -7.4f, 2.5f, 1.35f, 1.25f, "#4b5e54", "#e6c778");
@@ -341,6 +353,21 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 AddBox(_classroomTriangles, x + .12f, .08f, z + .92f, .14f, .86f, .14f, "#46534c", "#b99b69");
                 AddBox(_classroomTriangles, x + 1.82f, .08f, z + .92f, .14f, .86f, .14f, "#46534c", "#b99b69");
             }
+
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null)
+            return;
+
+        // Transform the authored room into the source catalog's FSM Workbench footprint.
+        // The open side faces negative Z, matching the catalog's north-edge door.
+        foreach (var triangle in _classroomTriangles)
+        {
+            _triangles.Add(new FaceTriangle(
+                CampusWalkability.ToWorkbenchWorld(triangle.A, workbench.X, workbench.Z),
+                CampusWalkability.ToWorkbenchWorld(triangle.B, workbench.X, workbench.Z),
+                CampusWalkability.ToWorkbenchWorld(triangle.C, workbench.X, workbench.Z),
+                triangle.Color));
+        }
     }
 
     private void BuildVisualizerGeometry()
@@ -348,10 +375,6 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         var campusGeometry = CreateGeometry(1, _triangles);
         _indexCount = campusGeometry.Indices.Count;
         _resources.SetGeometry(new VisualizerResourceId(1), campusGeometry);
-
-        var classroomGeometry = CreateGeometry(1, _classroomTriangles);
-        _classroomIndexCount = classroomGeometry.Indices.Count;
-        _resources.SetGeometry(new VisualizerResourceId(5), classroomGeometry);
 
         // One reusable tree mesh is drawn eighteen times through Visualize's instance contract.
         var treeTriangles = new List<FaceTriangle>();
@@ -416,24 +439,18 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         var geometryId = new VisualizerResourceId(1);
         var materialId = new VisualizerResourceId(2);
 
-        var camera = _classroomOpen ? new Vector3(0, 1.68f, 8.4f) : new Vector3(_playerX, 1.68f, _playerZ);
-        var forward = _classroomOpen ? new Vector3(0, 0, -1) : new Vector3(MathF.Sin(_yaw), 0, -MathF.Cos(_yaw));
+        var camera = new Vector3(_playerX, 1.68f, _playerZ);
+        var forward = new Vector3(MathF.Sin(_yaw), 0, -MathF.Cos(_yaw));
         var view = Matrix4x4.CreateLookAt(camera, camera + forward, Vector3.UnitY);
         var aspect = await JS.InvokeAsync<float>("learningCampusGpu.getAspect", "campus-gpu-canvas");
         var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3f, Math.Max(.2f, aspect), .12f, 100f);
-        var commands = _classroomOpen
-            ? new List<VisualizerDrawCommand>
-            {
-                new(new VisualizerResourceId(5), materialId, Matrix4x4.Identity, _classroomIndexCount, 0, 0,
-                    VisualizerRepresentation.Near)
-            }
-            : new List<VisualizerDrawCommand>
-            {
-                new(geometryId, materialId, Matrix4x4.Identity, _indexCount, 0, 0,
-                    VisualizerRepresentation.Near),
-                new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
-                    VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count)
-            };
+        var commands = new List<VisualizerDrawCommand>
+        {
+            new(geometryId, materialId, Matrix4x4.Identity, _indexCount, 0, 0,
+                VisualizerRepresentation.Near),
+            new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
+                VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count)
+        };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
         await _visualizer!.RenderAsync(frame);
 
@@ -448,9 +465,15 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 
     private void UpdateNearby()
     {
+        if (IsInsideWorkbench())
+        {
+            _nearbyLabel = "FSM Workbench · Classroom";
+            return;
+        }
+
         var nearby = _buildings
             .Where(item => !string.IsNullOrWhiteSpace(CourseFor(item.Id)))
-            .Select(item => (Building: item, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), new Vector2(item.X, item.Z + item.Depth / 2 + 2))))
+            .Select(item => (Building: item, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), EntrancePoint(item))))
             .Where(item => item.Distance < 7f)
             .OrderBy(item => item.Distance)
             .FirstOrDefault();
@@ -490,7 +513,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _started = true;
             _toast = "Welcome to Singularity University. The quad is open.";
         }
-        if (!_started || _mapOpen || _selectedBuilding is not null) return;
+        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen) return;
         _yaw += look * .0026f;
         var direction = new Vector2(MathF.Sin(_yaw), -MathF.Cos(_yaw));
         var side = new Vector2(MathF.Cos(_yaw), MathF.Sin(_yaw));
@@ -500,7 +523,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         var step = move * (5.8f * Math.Clamp(deltaSeconds, 0f, .05f));
         var nextX = _playerX + step.X;
         var nextZ = _playerZ + step.Y;
-        if (!_buildings.Any(item => Math.Abs(nextX - item.X) < item.Width / 2 + .55f && Math.Abs(nextZ - item.Z) < item.Depth / 2 + .55f))
+        if (!_buildings.Any(item => CampusWalkability.IsBlockedByBuilding(
+                nextX, nextZ, item.Id, item.X, item.Z, item.Width, item.Depth)))
         {
             _playerX = nextX;
             _playerZ = nextZ;
@@ -529,25 +553,45 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         }
         else if (key == "e")
         {
-            var building = FindNearbyBuilding();
-            if (building is not null)
+            if (IsInsideWorkbench())
             {
-                _selectedBuilding = building;
-                RecordIntent(new SemanticIntent("Campus.Place.Inspect." + building.Id));
+                await OpenClassroom();
             }
             else
             {
-                _toast = "Keep walking: look for a lit learning-space entrance.";
+                var building = FindNearbyBuilding();
+                if (building is not null)
+                {
+                    _selectedBuilding = building;
+                    RecordIntent(new SemanticIntent("Campus.Place.Inspect." + building.Id));
+                }
+                else
+                {
+                    _toast = "Keep walking: look for a lit learning-space entrance.";
+                }
             }
         }
         await InvokeAsync(StateHasChanged);
     }
 
+    private Vector2 EntrancePoint(Building building) => building.Id == "fsm-bench"
+        ? new Vector2(building.X, building.Z - building.Depth / 2 - 2f)
+        : new Vector2(building.X, building.Z + building.Depth / 2 + 2f);
+
     private Building? FindNearbyBuilding() =>
         _buildings.Where(item => !string.IsNullOrWhiteSpace(CourseFor(item.Id)))
-            .Select(item => (Building: item, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), new Vector2(item.X, item.Z + item.Depth / 2 + 2))))
+            .Select(item => (Building: item, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), EntrancePoint(item))))
             .Where(item => item.Distance < 7f)
             .OrderBy(item => item.Distance).Select(item => item.Building).FirstOrDefault();
+
+    private bool IsInsideWorkbench()
+    {
+        var building = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        return building is not null &&
+               Math.Abs(_playerX - building.X) < building.Width / 2 - .3f &&
+               _playerZ > building.Z - building.Depth / 2 + .25f &&
+               _playerZ < building.Z + building.Depth / 2 - .25f;
+    }
 
     private void Enroll(string courseId)
     {
@@ -589,16 +633,16 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
-    private async Task OpenClassroom()
+    private Task OpenClassroom()
     {
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
-        await RenderScene();
+        return Task.CompletedTask;
     }
-    private async Task CloseClassroom()
+    private Task CloseClassroom()
     {
         _classroomOpen = false;
-        await RenderScene();
+        return Task.CompletedTask;
     }
     private int LessonProgress => _lessonActions.Count * 100 / 3;
     private void AnswerLesson(string action, bool correct, string feedback)
