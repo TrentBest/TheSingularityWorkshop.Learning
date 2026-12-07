@@ -40,7 +40,33 @@ public static class CampusWalkability
         return !doorway;
     }
 
+    /// <summary>Finds the closest inspectable station within the learner interaction radius.</summary>
+    public static WorkbenchStation? FindNearbyWorkbenchStation(
+        float playerX,
+        float playerZ,
+        float buildingCenterX,
+        float buildingCenterZ,
+        IReadOnlyList<WorkbenchStation> stations,
+        float interactionRadius = 2.1f)
+    {
+        ArgumentNullException.ThrowIfNull(stations);
+        return stations
+            .Select(station =>
+            {
+                var world = ToWorkbenchWorld(new Vector3(station.X, 0, station.Z), buildingCenterX, buildingCenterZ);
+                var distance = Vector2.Distance(new Vector2(playerX, playerZ), new Vector2(world.X, world.Z));
+                return (Station: station, Distance: distance);
+            })
+            .Where(item => item.Distance < interactionRadius)
+            .OrderBy(item => item.Distance)
+            .Select(item => item.Station)
+            .FirstOrDefault();
+    }
+
     /// <summary>Maps the authored classroom mesh into the FSM Workbench catalog footprint.</summary>
     public static Vector3 ToWorkbenchWorld(Vector3 localPosition, float centerX, float centerZ) =>
         new(centerX + localPosition.X * .22f, .05f + localPosition.Y * .5f, centerZ - localPosition.Z * .22f);
 }
+
+/// <summary>A Learning-owned inspectable stop inside the FSM Workbench.</summary>
+public sealed record WorkbenchStation(string Id, float X, float Z, string Prompt);

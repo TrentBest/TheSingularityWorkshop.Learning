@@ -624,17 +624,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private WorkbenchStation? FindNearbyWorkbenchStation()
     {
         var building = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
-        if (building is null) return null;
-        return WorkbenchStations
-            .Select(station =>
-            {
-                var world = CampusWalkability.ToWorkbenchWorld(new Vector3(station.X, 0, station.Z), building.X, building.Z);
-                return (Station: station, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), new Vector2(world.X, world.Z)));
-            })
-            .Where(item => item.Distance < 2.1f)
-            .OrderBy(item => item.Distance)
-            .Select(item => item.Station)
-            .FirstOrDefault();
+        return building is null
+            ? null
+            : CampusWalkability.FindNearbyWorkbenchStation(_playerX, _playerZ, building.X, building.Z, WorkbenchStations);
     }
 
     private void OpenStation(string stationId)
@@ -774,6 +766,5 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private sealed record FaceTriangle(Vector3 A, Vector3 B, Vector3 C, string Color);
     private sealed record Building(string Id, string Name, float X, float Z, float Width, float Depth, float Height, string Accent, string Fill);
     private sealed record CourseInfo(string Icon, string Title, string Summary, string Goal, string Source);
-    private sealed record WorkbenchStation(string Id, float X, float Z, string Prompt);
     private sealed record WorkbenchStationDetails(string Title, string Prompt, string Detail, string Evidence);
 }

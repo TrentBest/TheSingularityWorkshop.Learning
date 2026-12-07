@@ -48,4 +48,41 @@ public sealed class CampusWalkabilityTests
         Assert.Equal(2.05f, world.Y, 3);
         Assert.Equal(-.42f, world.Z, 3);
     }
+
+    [Fact]
+    public void WorkbenchStations_AreDiscoverableAtTheirTransformedWorldPositions()
+    {
+        var stations = new[]
+        {
+            new WorkbenchStation("meaning", 0f, -8.2f, "Meaning board · Press E"),
+            new WorkbenchStation("input", -6.2f, -3.2f, "Intent console · Press E"),
+            new WorkbenchStation("authority", 5.8f, -3.2f, "Authority gate · Press E"),
+            new WorkbenchStation("evidence", -.15f, -.2f, "Evidence terminal · Press E")
+        };
+
+        foreach (var station in stations)
+        {
+            var world = CampusWalkability.ToWorkbenchWorld(new Vector3(station.X, 0, station.Z), -4, 2);
+            var found = CampusWalkability.FindNearbyWorkbenchStation(world.X, world.Z, -4, 2, stations);
+
+            Assert.Equal(station.Id, found?.Id);
+        }
+    }
+
+    [Fact]
+    public void WorkbenchStationResolver_ReturnsNearestStationAndHonorsInteractionRadius()
+    {
+        var stations = new[]
+        {
+            new WorkbenchStation("near", 0f, 0f, "Near"),
+            new WorkbenchStation("far", 5f, 0f, "Far")
+        };
+
+        var nearest = CampusWalkability.FindNearbyWorkbenchStation(0.1f, 0f, 0f, 0f, stations, 2.1f);
+        var outsideRadius = CampusWalkability.FindNearbyWorkbenchStation(2.1f, 0f, 0f, 0f, stations, 2.1f);
+
+        Assert.Equal("near", nearest?.Id);
+        Assert.Null(outsideRadius);
+    }
+
 }
