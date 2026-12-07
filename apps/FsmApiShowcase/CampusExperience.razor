@@ -85,7 +85,7 @@
 
     @if (_stationOpen)
     {
-        var station = WorkbenchStationDetails(_activeStation);
+        var station = GetWorkbenchStationDetails(_activeStation);
         <div class="classroom-overlay" @onclick="CloseStation">
             <section class="classroom-card station-card" @onclick:stopPropagation="true" aria-labelledby="station-title">
                 <button class="close-door" @onclick="CloseStation" aria-label="Close workstation">×</button>
@@ -546,7 +546,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _started = true;
             _toast = "Welcome to Singularity University. The quad is open.";
         }
-        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen) return;
+        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen) return;
         _yaw += look * .0026f;
         var direction = new Vector2(MathF.Sin(_yaw), -MathF.Cos(_yaw));
         var side = new Vector2(MathF.Cos(_yaw), MathF.Sin(_yaw));
@@ -646,7 +646,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 
     private void CloseStation() => _stationOpen = false;
 
-    private static WorkbenchStationDetails WorkbenchStationDetails(string? id) => id switch
+    private static WorkbenchStationDetails GetWorkbenchStationDetails(string? id) => id switch
     {
         "meaning" => new("01 · Meaning board", "A physical input is not yet an application action.", "Translate a device event into a semantic request such as Course.Inspect, carrying the identity of the intended target. Keep device-specific details at the edge.", "The request expresses meaning; it does not authorize or execute an effect."),
         "input" => new("02 · Intent console", "What is the learner asking the system to do?", "Inspect the request as structured data: an action name plus context. The host should not have to guess what a raw key or pointer event meant.", "The application receives an explicit request rather than an unexamined hardware event."),
