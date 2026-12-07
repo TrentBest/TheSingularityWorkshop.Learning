@@ -17,7 +17,7 @@
     }
     @if (!string.IsNullOrWhiteSpace(_nearbyLabel))
     {
-        <div class="nearby"><span class="nearby-key">E</span><span><b>@_nearbyLabel</b><small>Press E to explore this learning space</small></span></div>
+        <div class="nearby"><span class="nearby-key">E</span><span><b>@_nearbyLabel</b><small>@(_nearbyLabel.Contains("· Press E", StringComparison.Ordinal) ? "Press E to inspect this field station" : "Press E to explore this learning space")</small></span></div>
     }
     <div class="controls-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> WALK <span>·</span> MOUSE LOOK <span>·</span> <kbd>E</kbd> INTERACT <span>·</span> <kbd>M</kbd> CAMPUS MAP</div>
     <div class="touch-controls" aria-label="Touch walking controls"><button data-walk="w" aria-label="Walk forward">↑</button><div><button data-walk="a" aria-label="Walk left">←</button><button data-walk="s" aria-label="Walk backward">↓</button><button data-walk="d" aria-label="Walk right">→</button></div></div>
