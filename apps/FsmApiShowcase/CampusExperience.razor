@@ -83,6 +83,27 @@
         </div>
     }
 
+    @if (_stationOpen)
+    {
+        var station = WorkbenchStationDetails(_activeStation);
+        <div class="classroom-overlay" @onclick="CloseStation">
+            <section class="classroom-card station-card" @onclick:stopPropagation="true" aria-labelledby="station-title">
+                <button class="close-door" @onclick="CloseStation" aria-label="Close workstation">×</button>
+                <div class="classroom-kicker">FSM WORKBENCH · FIELD STATION</div>
+                <h2 id="station-title">@station.Title</h2>
+                <p class="guide-line">@station.Prompt</p>
+                <p>@station.Detail</p>
+                <div class="course-goal"><span>WHAT THIS STATION ESTABLISHES</span><strong>@station.Evidence</strong></div>
+                <button class="lesson-launch" @onclick="CloseStation">Return to the classroom <span>↗</span></button>
+                @if (_activeStation == "evidence")
+                {
+                    <button class="lab-button" @onclick="OpenClassroom">Begin the guided workbench checks</button>
+                }
+                <small class="lesson-footnote">This is a Learning-authored instructional station. It does not execute the FSM_UserIO runtime pipeline or create engineering evidence.</small>
+            </section>
+        </div>
+    }
+
     @if (_classroomOpen)
     {
         <div class="classroom-overlay" @onclick="CloseClassroom">
@@ -192,6 +213,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _started;
     private bool _mapOpen;
     private bool _classroomOpen;
+    private bool _stationOpen;
+    private string _activeStation = "";
     private readonly HashSet<string> _lessonActions = new(StringComparer.Ordinal);
     private string _lessonFeedback = "";
     private float _playerX;
@@ -338,9 +361,19 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         AddBox(_classroomTriangles, -4.1f, .02f, 10.55f, 8.2f, .12f, .55f, "#b99b69", "#f0cf78");
         AddBox(_classroomTriangles, -4.2f, 3.1f, -10.55f, 8.4f, 2.6f, .16f, "#132a30", "#9be4ae");
         AddBox(_classroomTriangles, -3.5f, 3.55f, -10.35f, 7f, .08f, .08f, "#c5d6b6", "#f0cf78");
+        // Four visibly distinct field stations turn the room into a sequence of inspectable learning stops.
+        AddBox(_classroomTriangles, -1.8f, .45f, -8.2f, 3.6f, .12f, .28f, "#263f43", "#9be4ae");
+        AddBox(_classroomTriangles, -1.55f, .62f, -8.15f, 3.1f, .08f, .08f, "#d7c48b", "#f0cf78");
         AddBox(_classroomTriangles, -1.25f, .15f, -7.4f, 2.5f, 1.35f, 1.25f, "#4b5e54", "#e6c778");
         AddBox(_classroomTriangles, -4.1f, .2f, -8.8f, .85f, 2.35f, .7f, "#5b7770", "#a4e5a9");
         AddBox(_classroomTriangles, -4.02f, 2.55f, -8.72f, .68f, .68f, .62f, "#d8bd96", "#f3d582");
+        // Semantic-input console, authority gate, and evidence terminal.
+        AddBox(_classroomTriangles, -7.2f, .12f, -3.2f, 2.1f, .95f, .9f, "#344f54", "#82c9d2");
+        AddBox(_classroomTriangles, -7.05f, 1.12f, -3.05f, 1.8f, .72f, .12f, "#132a30", "#82c9d2");
+        AddBox(_classroomTriangles, 4.8f, .12f, -3.2f, 2.1f, .95f, .9f, "#4b5144", "#e5c879");
+        AddBox(_classroomTriangles, 4.95f, 1.12f, -3.05f, 1.8f, .72f, .12f, "#132a30", "#e5c879");
+        AddBox(_classroomTriangles, -1.2f, .12f, -.2f, 2.1f, .95f, .9f, "#3d4c42", "#a4e5a9");
+        AddBox(_classroomTriangles, -1.05f, 1.12f, -.05f, 1.8f, .72f, .12f, "#132a30", "#a4e5a9");
         for (var row = 0; row < 2; row++)
             for (var column = 0; column < 4; column++)
             {
@@ -466,7 +499,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     {
         if (IsInsideWorkbench())
         {
-            _nearbyLabel = "FSM Workbench · Classroom";
+            var station = FindNearbyWorkbenchStation();
+            _nearbyLabel = station is null ? "FSM Workbench · Classroom" : station.Prompt;
             return;
         }
 
@@ -554,7 +588,11 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         {
             if (IsInsideWorkbench())
             {
-                await OpenClassroom();
+                var station = FindNearbyWorkbenchStation();
+                if (station is not null)
+                    OpenStation(station.Id);
+                else
+                    await OpenClassroom();
             }
             else
             {
@@ -582,6 +620,48 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             .Select(item => (Building: item, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), EntrancePoint(item))))
             .Where(item => item.Distance < 7f)
             .OrderBy(item => item.Distance).Select(item => item.Building).FirstOrDefault();
+
+    private WorkbenchStation? FindNearbyWorkbenchStation()
+    {
+        var building = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (building is null) return null;
+        return WorkbenchStations
+            .Select(station =>
+            {
+                var world = CampusWalkability.ToWorkbenchWorld(new Vector3(station.X, 0, station.Z), building.X, building.Z);
+                return (Station: station, Distance: Vector2.Distance(new Vector2(_playerX, _playerZ), new Vector2(world.X, world.Z)));
+            })
+            .Where(item => item.Distance < 2.1f)
+            .OrderBy(item => item.Distance)
+            .Select(item => item.Station)
+            .FirstOrDefault();
+    }
+
+    private void OpenStation(string stationId)
+    {
+        _activeStation = stationId;
+        _stationOpen = true;
+        RecordIntent(new SemanticIntent("Learning.Workbench.Station.Inspect." + stationId));
+    }
+
+    private void CloseStation() => _stationOpen = false;
+
+    private static WorkbenchStationDetails WorkbenchStationDetails(string? id) => id switch
+    {
+        "meaning" => new("01 · Meaning board", "A physical input is not yet an application action.", "Translate a device event into a semantic request such as Course.Inspect, carrying the identity of the intended target. Keep device-specific details at the edge.", "The request expresses meaning; it does not authorize or execute an effect."),
+        "input" => new("02 · Intent console", "What is the learner asking the system to do?", "Inspect the request as structured data: an action name plus context. The host should not have to guess what a raw key or pointer event meant.", "The application receives an explicit request rather than an unexamined hardware event."),
+        "authority" => new("03 · Authority gate", "Who owns the decision to act?", "The UI can report an interaction, but the application host owns validation, policy, and state-changing effects. A well-formed request can still be rejected.", "Authority remains with the host; a UI event cannot grant itself permission."),
+        "evidence" => new("04 · Evidence terminal", "Separate a claim from an observed result.", "A request trace proves that a request was expressed. The live Behavior Lab is where the .NET host runs FSM_API and records actual state-entry callbacks.", "Orientation and request traces are not execution evidence or proof of practical mastery."),
+        _ => new("FSM Workbench", "Explore the learning stations.", "Move close to a marked station and press E to inspect its purpose.", "Each station teaches one boundary in the interaction path.")
+    };
+
+    private static readonly WorkbenchStation[] WorkbenchStations =
+    [
+        new("meaning", 0f, -8.2f, "Meaning board · Press E"),
+        new("input", -6.2f, -3.2f, "Intent console · Press E"),
+        new("authority", 5.8f, -3.2f, "Authority gate · Press E"),
+        new("evidence", -.15f, -.2f, "Evidence terminal · Press E")
+    ];
 
     private bool IsInsideWorkbench()
     {
@@ -634,6 +714,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
     private Task OpenClassroom()
     {
+        _stationOpen = false;
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
         return Task.CompletedTask;
@@ -693,4 +774,6 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private sealed record FaceTriangle(Vector3 A, Vector3 B, Vector3 C, string Color);
     private sealed record Building(string Id, string Name, float X, float Z, float Width, float Depth, float Height, string Accent, string Fill);
     private sealed record CourseInfo(string Icon, string Title, string Summary, string Goal, string Source);
+    private sealed record WorkbenchStation(string Id, float X, float Z, string Prompt);
+    private sealed record WorkbenchStationDetails(string Title, string Prompt, string Detail, string Evidence);
 }
