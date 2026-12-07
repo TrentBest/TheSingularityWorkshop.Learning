@@ -78,11 +78,10 @@ public sealed class CampusWalkabilityTests
             new WorkbenchStation("far", 5f, 0f, "Far")
         };
 
-        var nearest = CampusWalkability.FindNearbyWorkbenchStation(0.1f, 0f, 0f, 0f, stations, 2.1f);
-        var outsideRadius = CampusWalkability.FindNearbyWorkbenchStation(2.1f, 0f, 0f, 0f, stations, 2.1f);
+        var nearest = CampusWalkability.FindNearbyWorkbenchStation(0.1f, 0f, 0f, 0f, stations, 1.0f);
+        var outsideRadius = CampusWalkability.FindNearbyWorkbenchStation(1.0f, 0f, 0f, 0f, [stations[0]], 1.0f);
 
         Assert.Equal("near", nearest?.Id);
         Assert.Null(outsideRadius);
     }
-
 }

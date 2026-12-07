@@ -47,7 +47,7 @@ public static class CampusWalkability
         float buildingCenterX,
         float buildingCenterZ,
         IReadOnlyList<WorkbenchStation> stations,
-        float interactionRadius = 2.1f)
+        float interactionRadius = 1.0f)
     {
         ArgumentNullException.ThrowIfNull(stations);
         return stations
