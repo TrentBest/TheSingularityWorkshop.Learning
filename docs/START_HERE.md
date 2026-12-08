@@ -9,7 +9,9 @@ Pick a challenge, follow the data and behavior that solve it, then inspect the v
 
 ## Teaching with less friction
 
-Are you an educator looking for practical ways to prepare lessons, create interactive practice, adapt activities, and check understanding without becoming a programmer? Start with [The Teacher's Workshop](TEACHERS_WORKSHOP.md). It begins with a real classroom task and produces reusable teaching materials before asking you to explore deeper technology.
+Are you an educator looking for practical ways to prepare lessons, create interactive practice, adapt activities, and check understanding without becoming a programmer? Start with [The Teacher's Workshop](TEACHERS_WORKSHOP.md). Begin with the one-page [Teacher Task Brief](TEACHER_TASK_BRIEF.md): identify one real classroom friction point and define a small improvement before choosing technology.
+
+Creative minds are welcome here too. Artists, storytellers, designers, musicians, researchers, and students can bring a subject or idea and discover how the Workshop's visual, interactive, simulation, and narrative capabilities can help express it. Start with a problem or an idea; the code can come later.
 
 ## See a scene
 
