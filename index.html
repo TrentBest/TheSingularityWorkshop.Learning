@@ -39,6 +39,8 @@ button:focus-visible,.atlas:focus-visible{outline:3px solid var(--gold);outline-
 .progress.playing span{animation:progress 20s linear forwards}
 @keyframes progress{to{width:100%}}
 .corner{position:absolute;z-index:4;top:20px;right:22px}
+.replay-entry{position:fixed;z-index:15;top:18px;left:20px;display:none;padding:10px 14px;background:#071b20ee;border-color:#79f0ca88;color:#eafff8;font-size:.78rem;box-shadow:0 8px 28px #0008}
+body.has-entered .replay-entry{display:block}
 .corner a{color:#b7d5e4;text-decoration:none;font-size:.82rem}
 .corner a:hover{color:var(--mint)}
 .replay{display:none;margin-top:18px;color:#b8d4df;background:#06131dcc;border:1px solid #ffffff38}
@@ -66,12 +68,13 @@ noscript{position:absolute;z-index:40;inset:0;display:grid;place-items:center;pa
 <button class="primary" id="explore" type="button">Explore now <span aria-hidden="true"> ↗</span></button>
 <button class="quiet" id="skip" type="button">Skip introduction</button>
 </div>
-<button class="replay" id="replay" type="button">↺ Replay arrival</button>
+
 <div class="silent-note">No audio starts automatically · keyboard: Enter or Escape to explore</div>
 </div>
 <div class="progress" id="progress" aria-hidden="true"><span></span></div>
 <noscript>This campus experience needs JavaScript enabled. Open the <a href="./capabilities.html">Capability Atlas</a> to explore the learning domains.</noscript>
 </section>
+<button class="replay-entry" id="replay-arrival" type="button">↺ Replay arrival</button>
 <script>
 (() => {
   "use strict";
@@ -109,6 +112,7 @@ noscript{position:absolute;z-index:40;inset:0;display:grid;place-items:center;pa
     window.clearInterval(timer);
     arrival.classList.add("is-finished");
     arrival.classList.add("is-gone");
+    document.body.classList.add("has-entered");
     recordIntent(reason === "complete" ? "Campus.ArrivalCompleted" : "Campus.ArrivalSkipped");
   }
   function start() {
@@ -131,8 +135,9 @@ noscript{position:absolute;z-index:40;inset:0;display:grid;place-items:center;pa
   }
   document.getElementById("explore").addEventListener("click", () => finish("skip"));
   document.getElementById("skip").addEventListener("click", () => finish("skip"));
-  document.getElementById("replay").addEventListener("click", () => {
+  document.getElementById("replay-arrival").addEventListener("click", () => {
     recordIntent("Campus.ArrivalReplayed");
+    document.body.classList.remove("has-entered");
     start();
   });
   document.addEventListener("keydown", event => {
