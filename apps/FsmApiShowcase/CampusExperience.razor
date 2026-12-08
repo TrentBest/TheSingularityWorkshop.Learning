@@ -579,12 +579,34 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     [JSInvokable]
     public async Task OnCampusKey(string key)
     {
-        if (key == "m")
+        if (key == "escape")
         {
-            _mapOpen = !_mapOpen;
-            RecordIntent(new SemanticIntent(_mapOpen ? "Campus.Map.Open" : "Campus.Map.Close"));
+            if (_stationOpen)
+                CloseStation();
+            else if (_classroomOpen)
+                await CloseClassroom();
+            else if (_selectedBuilding is not null)
+                CloseBuilding();
+            else if (_mapOpen)
+            {
+                _mapOpen = false;
+                RecordIntent(new SemanticIntent("Campus.Map.Close"));
+            }
         }
-        else if (key == "e")
+        else if (key == "m")
+        {
+            if (_mapOpen)
+            {
+                _mapOpen = false;
+                RecordIntent(new SemanticIntent("Campus.Map.Close"));
+            }
+            else if (!_stationOpen && !_classroomOpen && _selectedBuilding is null)
+            {
+                _mapOpen = true;
+                RecordIntent(new SemanticIntent("Campus.Map.Open"));
+            }
+        }
+        else if (key == "e" && !_mapOpen && !_selectedBuildingIsOpen() && !_classroomOpen && !_stationOpen)
         {
             if (IsInsideWorkbench())
             {
@@ -610,6 +632,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         }
         await InvokeAsync(StateHasChanged);
     }
+
+    private bool _selectedBuildingIsOpen() => _selectedBuilding is not null;
 
     private Vector2 EntrancePoint(Building building) => building.Id == "fsm-bench"
         ? new Vector2(building.X, building.Z - building.Depth / 2 - .8f)
