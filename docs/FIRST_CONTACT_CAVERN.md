@@ -8,7 +8,7 @@
 ## What the visitor sees
 
 1. The Pages root loads the campus experience underneath a full-screen arrival overlay.
-2. A static torch-lit passage illustration is revealed with five timed caption beats: arrival, learning purpose, exploration, domain ownership, and handoff.
+2. A static torch-lit passage illustration is revealed with five timed caption beats: arrival, learning purpose, domain composition, a source-backed illustration/proof boundary, and handoff.
 3. The visitor can choose **Explore now** or **Skip introduction** immediately. Enter and Escape also dismiss the opening.
 4. The Capability Atlas remains reachable during the opening. After dismissal, **Replay arrival** becomes available.
 5. The overlay hands control to the existing Blazor WebAssembly campus at `./demo/?experience=campus`.
