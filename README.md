@@ -13,9 +13,8 @@ This repository follows the two-branch Sith policy:
 - **`master`** is the release-aligned branch and preserves the last published/released state. It is not the place for ongoing development work.
 
 Keep routine changes on `development`. Promotion to `master`, package publication, and external releases are separate governed actions. Site deployment, where configured, follows this repository's explicit workflow and does not change the roles of the two branches.
-**Learn the Workshop by living in the problem.**
 
-The Learning Center is a browser-based university prototype set inside the vision of Singularity City. Enter a full-screen, first-person campus. Walk its low-poly quad, find a workshop door, inspect a course, and enroll without leaving the scene. The FSM Workbench includes a physically connected, walk-in classroom: cross its north-facing doorway, explore the room without a scene or camera swap, and press E inside to open the guided lesson. Four in-world stations teach meaning, semantic intent, host authority, and evidence; walk close and press E to inspect a station, or press E elsewhere in the classroom to open the guided lesson.
+**Learn the Workshop by living in the problem.** The Learning Center is a browser-based university prototype set inside the vision of Singularity City. Enter a full-screen, first-person campus. Walk its low-poly quad, find a workshop door, inspect a course, and enroll without leaving the scene. The FSM Workbench includes a physically connected, walk-in classroom: cross its north-facing doorway, explore the room without a scene or camera swap, and press E inside to open the guided lesson. Four in-world stations teach meaning, semantic intent, host authority, and evidence; walk close and press E to inspect a station, or press E elsewhere in the classroom to open the guided lesson.
 
 🧭 **[Enter Singularity University →](https://trentbest.github.io/TheSingularityWorkshop.Learning/)** · [Explore the interactive Capability Atlas →](https://trentbest.github.io/TheSingularityWorkshop.Learning/capabilities.html)
 
@@ -32,8 +31,9 @@ For the WebGPU renderer proof, use a browser/device with WebGPU enabled. On desk
 
 ## Start with a problem
 
-**Teaching with less friction:** [The Teacher's Workshop](docs/TEACHERS_WORKSHOP.md) is a teacher-first tutorial series for turning recurring classroom tasks into reusable lessons, interactive practice, accessible activities, and evidence-informed improvement. The first episodes require no programming; advanced technical routes are optional. The series labels current capabilities and future integrations honestly.
+**Teaching with less friction:** [The Teacher's Workshop](docs/TEACHERS_WORKSHOP.md) is a teacher-first tutorial series for turning recurring classroom tasks into reusable lessons, interactive practice, accessible activities, and evidence-informed improvement. The no-code starting point is the [Teacher Task Brief](docs/TEACHER_TASK_BRIEF.md). Advanced technical routes are optional, and the series labels current capabilities and future integrations honestly.
 
+**Bring a creative idea:** artists, storytellers, designers, musicians, researchers, and students can explore how the Workshop's visual, interactive, simulation, and narrative capabilities might express a subject in a new way. Start with an idea or problem; learn the technology as far as the work requires.
 
 Each course asks you to do something concrete: give meaning to a click, build a scene from a model, compose a capability, hear a reflected path, design a learner activity, or diagnose a mismatch. Course cards point to the relevant Workshop repositories and current learning guides for deeper reading.
 
@@ -65,7 +65,8 @@ This is the learning progression used by the center, not a claim about the archi
 Learning pages teach by solving a problem and link to project repositories for deeper API and implementation reading. Documentation follows the [FSM_COS documentation standard](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/master/DOCUMENTATION_STANDARD.md).
 
 - [Learning plans](docs/plans/INDEX.md)
-- [Interactive Capability Atlas](capabilities.html) — live package map with implementation status and evidence links.\n- [Functional map](docs/FUNCTIONAL_MAP.md)
+- [Interactive Capability Atlas](capabilities.html) — live package map with implementation status and evidence links.
+- [Functional map](docs/FUNCTIONAL_MAP.md)
 - [Learning journey](docs/LEARNING_JOURNEY.md)
 - [FSM_API source](https://github.com/TrentBest/FSM_API)
 - [FSM_UserIO source](https://github.com/TrentBest/FSM_UserIO)
