@@ -7,6 +7,10 @@ Pick a challenge, follow the data and behavior that solve it, then inspect the v
 
 🧭 Want to explore visually first? [Open the interactive learning explorer](https://trentbest.github.io/TheSingularityWorkshop.Learning/). It includes a small adjustable model and links back to each problem guide.
 
+## Teaching with less friction
+
+Are you an educator looking for practical ways to prepare lessons, create interactive practice, adapt activities, and check understanding without becoming a programmer? Start with [The Teacher's Workshop](TEACHERS_WORKSHOP.md). It begins with a real classroom task and produces reusable teaching materials before asking you to explore deeper technology.
+
 ## See a scene
 
 [![GUI.SVG fox and sheepdog scene on a 10×10 grid](https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.GUI/development/docs/assets/fox-sheepdog-10x10.svg)](https://github.com/TrentBest/TheSingularityWorkshop.GUI/blob/development/samples/FoxSheepdogPlane/Program.cs)
