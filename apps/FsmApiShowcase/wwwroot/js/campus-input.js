@@ -16,7 +16,7 @@ window.learningCampusInput = (() => {
         if (["w", "a", "s", "d", "arrowup", "arrowleft", "arrowdown", "arrowright", " "].includes(key))
             event.preventDefault();
         if (!keys.has(key) && (key === "e" || key === "m" || key === "escape")) {
-            if (dotnet) dotnet.invokeMethodAsync("OnCampusKey", key === "escape" ? "m" : key).catch(() => {});
+            if (dotnet) dotnet.invokeMethodAsync("OnCampusKey", key).catch(() => {});
         }
         keys.add(key);
     }
