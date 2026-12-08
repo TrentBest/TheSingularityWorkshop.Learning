@@ -8,9 +8,9 @@ The visitor sees the Learning identity, a narrow cavern passage, and five short 
 
 1. **Arrival:** the Workshop is a place to enter, not only read about.
 2. **Purpose:** learning begins with a real question or problem.
-3. **Exploration:** walk the campus and discover its workshops.
-4. **Composition:** follow capabilities to their owning repositories, implementation, tests, and evidence.
-5. **Handoff:** the visitor takes control and enters the campus.
+3. **Composition:** follow capabilities to their owning repositories and keep their responsibilities distinct.
+4. **Proof:** inspect the Visualize-generated SVG artifact, clearly labelled as static CPU/SVG output rather than live 3D.
+5. **Handoff:** the visitor takes control, explores the campus, finds a workshop, and tries a lesson.
 
 The sequence runs for approximately twenty seconds. **Explore now**, **Skip introduction**, Enter, and Escape provide immediate entry. The Capability Atlas remains reachable during the opening. Replay is available after the opening has been dismissed.
 
@@ -26,7 +26,7 @@ The SVG is generated from Visualizer geometry and is a static illustration. CSS 
 
 ## StoryBuilder coordination
 
-The shared narrative and visitor-handoff conventions follow StoryBuilder's [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md) and [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md).
+The shared visual handshake is stamped into every HTML document in the assembled Pages artifact: 👐 **JAZZ HANDS** remains visible, links to the StoryBuilder Pages experience, and respects reduced motion. The build validates its presence on every HTML document. The shared narrative and visitor-handoff conventions follow StoryBuilder's [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md) and [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md).
 
 StoryBuilder owns shared narrative grammar and continuity patterns. Learning owns the university story, factual claims, assets, interaction choices, campus implementation, and its evidence. This page consumes the shared design contract without adding a runtime dependency on StoryBuilder.
 
@@ -46,4 +46,4 @@ A successful Pages build can verify that the Visualize generator ran and the SVG
 
 ## Verification
 
-The Pages workflow runs the .NET 10 generator before assembling the site and asserts that the generated SVG exists and is non-empty. The existing adapter test suite, showcase publish, and capability-catalog validator remain separate build steps.
+The Pages workflow runs the .NET 10 generator before assembling the site and asserts that the generated SVG exists and is non-empty. After assembling all root and Blazor HTML documents, it stamps and validates the Jazz Hands signature across every HTML file. The existing adapter test suite, showcase publish, and capability-catalog validator remain separate build steps.
