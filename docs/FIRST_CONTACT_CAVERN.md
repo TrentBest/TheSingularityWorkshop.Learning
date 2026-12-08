@@ -7,14 +7,14 @@
 
 ## The short journey
 
-1. Pages opens in near-total darkness with one distant torch.
-2. The passage begins moving on its own; there is no instruction panel over the scene.
-3. A brief turn redirects the view.
-4. The passage opens into the cavern, where five routes appear: start from a problem, operate FSM_API, test a boundary, explore the technology atlas, or trace this visit through FSM_UserIO.
-5. A sound icon and a skip icon remain available during the arrival. The skip control and Escape key open the cavern immediately.
-6. The visitor can replay the short arrival from the learning page.
+1. Pages opens on a dark, torch-lit passage rendered from a generated SVG.
+2. A five-beat text sequence introduces the Workshop as a place to enter, the learning mission, campus exploration, domain ownership, and the handoff.
+3. The browser gently zooms through the static illustration while the visitor can choose **Explore now** or **Skip introduction** at any time.
+4. Enter and Escape also dismiss the opening. The Capability Atlas remains available throughout.
+5. The opening hands off to the existing full-screen first-person Singularity University campus.
+6. Replay is available after the arrival has been dismissed.
 
-The cavern geometry is generated at Pages build time by a small C# program referencing the real [TheSingularityWorkshop.Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize) project. It uses Visualize's CPU-side static SVG backend. CSS animates the browser presentation; this is not a live GPU renderer or physical cavern simulation. The low-poly torch flame is presentation geometry.
+The scene geometry is generated at Pages build time by the C# program in `tools/ArrivalVisualize`, which references the real [TheSingularityWorkshop.Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize) project. The Pages workflow runs that generator and includes its output as `data/arrival-scene.svg`. It uses Visualize's CPU-side static SVG backend. CSS animates the browser presentation; this is not a live GPU renderer, a true camera turn, or a physical cavern simulation. The low-poly torch flame is presentation geometry. The cinematic is silent by default and respects reduced-motion preferences. See the [Pages cinematic brief](PAGES_CINEMATIC.md) for the exact ownership and evidence boundaries.
 
 ## FSM_UserIO at the front door
 
