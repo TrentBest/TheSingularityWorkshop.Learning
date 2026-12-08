@@ -231,6 +231,8 @@ The first teacher tutorials should therefore be useful as curriculum and reusabl
 
 ## Related Learning resources
 
+- [Creative Experience Brief](CREATIVE_EXPERIENCE_BRIEF.md) — for artists, storytellers, designers, musicians, researchers, and builders.
+- [Teacher Task Brief](TEACHER_TASK_BRIEF.md) — for educators starting with one classroom friction point.
 - [Start Here](START_HERE.md)
 - [Learning Journey](LEARNING_JOURNEY.md)
 - [Targeted learning plans](plans/INDEX.md)
