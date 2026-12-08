@@ -119,6 +119,10 @@ jobs:
           touch _site/.nojekyll
           touch _site/demo/.nojekyll
           grep -F '<base href="/TheSingularityWorkshop.Learning/demo/" />' _site/demo/index.html
+          node tools/stamp-jazz-hands.mjs _site
+          test -n "$(find _site -type f -name '*.html' -print -quit)"
+          grep -F 'id="singularity-jazz-hands"' _site/index.html
+          grep -F 'https://trentbest.github.io/StoryBuilder/' _site/demo/index.html
 
       - name: Upload the static site
         uses: actions/upload-pages-artifact@v5
