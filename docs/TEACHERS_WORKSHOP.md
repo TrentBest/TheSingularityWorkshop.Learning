@@ -22,12 +22,21 @@ The series teaches a practical progression:
 
 The teacher remains the educator and decision-maker. Technology should remove friction, make options visible, and support professional judgment—not replace relationships, expertise, or classroom context.
 
+## A workshop for creative minds
+
+Educators are not the only people who can make something meaningful with this technology. Artists, storytellers, designers, musicians, modelers, researchers, students, and curious builders can bring a subject they care about and discover new ways to express it.
+
+The invitation is deliberately broad: **bring your idea; learn the tools only as far as your idea needs them.** A teacher might turn a difficult concept into an explorable demonstration. An artist might make a visual system respond to a learner's choices. A storyteller might make a place teach its own history. A student might build a small experiment and explain what changed.
+
+Learning owns the learning experience and the progression. The specialist repositories own their technical capabilities. Creative work can connect those capabilities without blurring who implements or verifies them. No coding prerequisite is required for the first teacher-facing outcomes; maker extensions can progressively reveal the technology underneath.
+
 ## Who this is for
 
 - Classroom teachers who want practical wins without a programming prerequisite.
 - Instructional coaches and curriculum designers who build reusable learning materials.
 - School and district technology leaders evaluating capability, accessibility, privacy, and support boundaries.
 - Technically curious educators who want to progress from using tools to authoring interactive experiences.
+- Creative practitioners and students who want to turn an idea, subject, or story into an interactive experience.
 
 The entry route must be useful to a teacher who has never written code. Optional maker extensions can follow the same lesson for educators who want to explore implementation.
 
@@ -39,7 +48,7 @@ The entry route must be useful to a teacher who has never written code. Optional
 - Map one recurring task: preparing a lesson, explaining a difficult concept, creating practice, adapting materials, or reviewing student work.
 - Separate the part that requires teacher judgment from the repetitive work that a tool might help with.
 - Choose one measurable improvement, such as fewer repeated preparation steps or a clearer way for learners to practice.
-- Create a one-page Teacher Task Brief: learner need, intended outcome, current workflow, friction point, constraints, and success signal.
+- Complete the [Teacher Task Brief](TEACHER_TASK_BRIEF.md): learner need, intended outcome, current workflow, friction point, constraints, and success signal.
 
 **Takeaway:** a small, real problem worth solving—not a technology shopping list.
 
@@ -180,7 +189,7 @@ A tutorial can orchestrate a path across these domains. It cannot silently take 
 
 ### First release: useful before ambitious
 1. Publish the teacher pathway landing page and episode map.
-2. Produce Episode 0 as a practical Teacher Task Brief.
+2. Produce Episode 0 as the practical [Teacher Task Brief](TEACHER_TASK_BRIEF.md).
 3. Produce Episode 1 as a reusable lesson blueprint.
 4. Add one worked example using an existing Learning activity, with exact source and workflow evidence.
 5. Test the materials with an educator's workflow before expanding the series.
