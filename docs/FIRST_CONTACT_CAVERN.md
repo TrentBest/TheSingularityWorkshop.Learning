@@ -1,60 +1,42 @@
 <!-- The Singularity Workshop moniker -->
-<p align="center"><a href="https://github.com/TrentBest"><img src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Visualize/development/docs/assets/moniker.svg" alt="The Singularity Workshop — animated moniker" width="720" /></a></p>
+<p align="center"><a href="https://github.com/TrentBest"><img src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Visualize/development/docs/assets/moniker.svg" alt="The Singularity Workshop" width="720" /></a></p>
 
-# First contact: the torch, the turn, the cavern
+# First contact: the torch, the passage, the handoff
 
-**Purpose:** give a visitor a short, wordless first impression of the Workshop, then let them choose what to explore.
+**Purpose:** introduce Singularity University as a place to enter, then hand the visitor to its first-person campus.
 
-## The short journey
+## What the visitor sees
 
-1. Pages opens on a dark, torch-lit passage rendered from a generated SVG.
-2. A five-beat text sequence introduces the Workshop as a place to enter, the learning mission, campus exploration, domain ownership, and the handoff.
-3. The browser gently zooms through the static illustration while the visitor can choose **Explore now** or **Skip introduction** at any time.
-4. Enter and Escape also dismiss the opening. The Capability Atlas remains available throughout.
-5. The opening hands off to the existing full-screen first-person Singularity University campus.
-6. Replay is available after the arrival has been dismissed.
+1. The Pages root loads the campus experience underneath a full-screen arrival overlay.
+2. A static torch-lit passage illustration is revealed with five timed caption beats: arrival, learning purpose, exploration, domain ownership, and handoff.
+3. The visitor can choose **Explore now** or **Skip introduction** immediately. Enter and Escape also dismiss the opening.
+4. The Capability Atlas remains reachable during the opening. After dismissal, **Replay arrival** becomes available.
+5. The overlay hands control to the existing Blazor WebAssembly campus at `./demo/?experience=campus`.
 
-The scene geometry is generated at Pages build time by the C# program in `tools/ArrivalVisualize`, which references the real [TheSingularityWorkshop.Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize) project. The Pages workflow runs that generator and includes its output as `data/arrival-scene.svg`. It uses Visualize's CPU-side static SVG backend. CSS animates the browser presentation; this is not a live GPU renderer, a true camera turn, or a physical cavern simulation. The low-poly torch flame is presentation geometry. The cinematic is silent by default and respects reduced-motion preferences. See the [Pages cinematic brief](PAGES_CINEMATIC.md) for the exact ownership and evidence boundaries.
+The sequence is approximately twenty seconds when motion is enabled. It is silent by default: there is no narration, music, or sound effect in this implementation. With `prefers-reduced-motion: reduce`, the timed camera-style presentation and automatic progression are disabled; the visitor can still enter immediately.
 
-## FSM_UserIO at the front door
+## How the scene is produced
 
-[FSM_UserIO](https://github.com/TrentBest/FSM_UserIO) defines a platform-neutral semantic boundary. Its current core artifact is `SemanticIntent(Name, ProtocolId?)`; it does not own keyboard, pointer, Blazor, GUI, authorization, or execution APIs.
+The geometry is authored by the C# program in `tools/ArrivalVisualize`, which references the real [TheSingularityWorkshop.Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize) project. The Pages workflow runs that generator and packages its output as `data/arrival-scene.svg`.
 
-The landing page acts as a browser surface adapter:
+The generator submits Visualizer geometry to Visualize's CPU-side static SVG backend. The browser applies CSS zoom/pan presentation to that image. This is not a live 3D cavern, a true camera turn, a GPU rendering session, a Physics simulation, or output from Renderer. The flame silhouette is authored presentation geometry.
 
-1. A visitor action such as skipping, enabling sound, choosing a route, or playing the acoustic cue is mapped to an application-owned semantic name.
-2. The static page stores a short same-tab trail as JSON matching the `SemanticIntent` shape. Device details do not cross the semantic boundary.
-3. The Blazor WebAssembly lab reads that trail and deserializes it into the real `SemanticIntent` type from FSM_UserIO.
-4. In the live FSM_API controls, the browser action is converted into a `SemanticIntent`. Host policy checks the selected agent's state before applying the operation; for example, a Disabled agent rejects further signals.
+## Interaction and evidence boundary
 
-This keeps the roles separate: the browser adapts a surface event, FSM_UserIO carries meaning, and the host owns policy and execution. The trace demonstrates the current small API rather than implying that UserIO is already a device-input framework.
+The root page stores only a short, optional same-tab trace under `tsw.fsm-userio.trace.v1`, using SemanticIntent-shaped records for arrival completion, skipping, and replay. Storage failure does not block entry. This is a Learning-owned browser presentation adapter; it does not invoke the FSM_UserIO runtime pipeline, authorize an action, or prove lesson completion.
 
-## The acoustic side vault
+The campus that appears after handoff is a separate Blazor/WebGPU experience with its own controls, session interactions, course content, and documented limitations. The arrival overlay does not claim those capabilities are active before the handoff.
 
-The cavern includes an optional instrument based on the Physics repository's [first-order room-reflection experiment](https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/experiments/first-order-room-reflection.md).
+The acoustic reflection experiment is a separate Physics-backed learning exhibit, not an interactive feature of this arrival overlay. Its source model, generated run record, browser cue, and evidence limits are documented in [Trace to trajectory](TRACE_TO_TRAJECTORY.md).
 
-That controlled experiment uses a 10 m × 10 m × 10 m room, one source, one listener, and a single reflective wall. It records:
+## Ownership and coordination
 
-| Path | Distance | Arrival | Estimated level |
-|---|---:|---:|---:|
-| Direct | 6.3246 m | 18.4389 ms | 63.9794 dB SPL |
-| One reflection | 10.1980 m | 29.7319 ms | 53.8091 dB SPL |
+- **Learning** owns this university introduction, its course progression, the campus experience, and the educational claims made here.
+- **Visualize** owns the visualization API and SVG backend used by the build-time generator.
+- **StoryBuilder** owns shared narrative continuity and cross-repository cinematic conventions. Learning follows the [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md) without adding a runtime dependency.
+- **Physics**, **FSM_UserIO**, and other specialist repositories remain authoritative for their own technical implementations. This page links to their work; it does not duplicate or claim ownership of it.
 
-During a Pages build, the workflow checks out the Physics development source, runs its C# room-reflection record generator, verifies the generated JSON matches the experiment's committed run record, and records the exact Physics commit used. The page also embeds the experiment's SVG path diagram from the same scenario. The **Hear the path pulse** control schedules two short browser-generated cues from the computed arrivals and relative levels. Source, listener, and reflection positions provide simple left/right placement.
-
-### Evidence boundary
-
-- **Physics model output:** source/listener and reflection-point geometry, path lengths, delays, and per-path level estimates in the generated run record.
-- **Browser output:** short pulses scheduled and positioned using the Physics values. The browser produces the cue; Physics produces the path metadata.
-- **Not modeled by this preview:** cavern geometry, a full room response, waveform propagation, phase/interference, frequency-dependent absorption, scattering, diffraction, multiple-reflection reverberation, or binaural perception.
-- **Arrival ambience:** the optional browser-generated wind/torch texture is an authored atmospheric cue, not a Physics result or output from an Experiences sound engine.
-- **Sound capability boundary:** [Experiences/Sound](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/experiences/Sound/README.md) is currently a design contract; it does not claim a complete SFX engine or executable sound MicroBundle.
-
-## Why this still belongs at the front door
-
-The first seconds demonstrate composition, depth, light, movement, and a place to explore. The acoustic side vault makes one bounded Physics result tangible. The FSM_UserIO trace makes the visitor's route itself part of the lesson. The remaining paths lead to runnable systems and problem-focused plans.
-
-The arrival stays brief and skippable, with the useful choices immediately available once the cavern opens.
+For the exact five-beat sequence, reduced-motion behavior, build integration, and verification expectations, see the [Pages cinematic brief](PAGES_CINEMATIC.md).
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop" width="200" /></p>
