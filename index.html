@@ -1,8 +1,149 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#101820"><meta name="description" content="Walk into Singularity University. Explore its campus and learn by moving through living Workshop spaces.">
-<title>Singularity University · Enter the campus</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030609">
+<meta name="description" content="Enter Singularity University: a first-person learning campus where real Workshop capabilities become explorable lessons.">
+<title>Singularity University · First contact</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101820}main{position:fixed;inset:0;background:#101820}iframe{width:100%;height:100%;border:0;display:block;background:#101820}noscript{position:absolute;inset:0;display:grid;place-items:center;color:#f3f1e7;font:1rem system-ui;background:#101820}.atlas-link{position:fixed;z-index:10;top:16px;right:16px;padding:9px 13px;border:1px solid #66e0be88;border-radius:999px;background:#0b1b26e8;color:#aaf4df;text-decoration:none;font:700 13px/1.2 system-ui;box-shadow:0 6px 24px #0006}.atlas-link:hover{background:#164337;color:#fff}
-</style></head><body><main aria-label="First-person Singularity University campus"><iframe src="./demo/?experience=campus" title="Explore the Singularity University campus in first person" allow="fullscreen; gamepad"></iframe><noscript>This campus experience needs JavaScript enabled.</noscript></main><a class="atlas-link" href="./capabilities.html">Capability Atlas ↗</a></body></html>
+:root{color-scheme:dark;--ink:#eef8ff;--muted:#a9bdc9;--mint:#79f0ca;--gold:#ffc77b;--panel:#07131deF}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#030609;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{position:fixed;inset:0;background:#030609}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#101820}
+.arrival{position:fixed;z-index:20;inset:0;display:grid;place-items:center;overflow:hidden;background:#030609;transition:opacity 1.2s ease,visibility 1.2s ease}
+.arrival.is-gone{opacity:0;visibility:hidden;pointer-events:none}
+.scene{position:absolute;inset:-8%;background:#030609;overflow:hidden}
+.scene img{width:100%;height:100%;object-fit:cover;opacity:.88;transform:scale(1.08);filter:saturate(.72) contrast(1.14);animation:passage 20s cubic-bezier(.2,.65,.2,1) forwards}
+.scene:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 4%,#03060955 52%,#030609 100%),linear-gradient(90deg,#030609aa,transparent 48%,#03060988),linear-gradient(0deg,#030609 0%,transparent 55%,#03060988 100%)}
+@keyframes passage{0%{transform:scale(1.08) translateY(1.5%)}35%{transform:scale(1.18) translateY(-1%)}68%{transform:scale(1.28) translateY(-2%)}100%{transform:scale(1.4) translateY(-3%)}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 20%,#0008 100%)}
+.content{position:relative;z-index:2;width:min(920px,calc(100% - 44px));padding:clamp(24px,5vw,64px);text-align:center}
+.moniker{width:min(300px,60vw);max-height:72px;object-fit:contain;opacity:.88;margin:0 auto 36px;filter:drop-shadow(0 8px 28px #000)}
+.kicker{font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--mint);font-weight:800}
+h1{font-size:clamp(2.8rem,8vw,7rem);line-height:.92;letter-spacing:-.075em;margin:18px 0 22px;text-shadow:0 12px 50px #000}
+h1 em{font-style:normal;color:var(--gold)}
+.narrative{min-height:92px;display:grid;place-items:center}
+.narrative p{max-width:650px;margin:0;color:#d5e2eb;font-size:clamp(1.05rem,2vw,1.35rem);line-height:1.6;text-wrap:balance;text-shadow:0 2px 18px #000}
+.eyeline{margin:24px auto 0;color:#a3bac9;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+.actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+button,.atlas{border:1px solid #79f0ca88;border-radius:999px;padding:13px 20px;background:#071b20dd;color:#eafff8;font:750 .9rem/1 system-ui;text-decoration:none;cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+button:hover,.atlas:hover{transform:translateY(-2px);border-color:var(--mint);background:#103b35}
+button:focus-visible,.atlas:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.primary{background:var(--mint);color:#062019;border-color:var(--mint)}
+.primary:hover{background:#a5ffdf}
+.quiet{background:#07131dbb;border-color:#ffffff40;color:#d5e2eb}
+.progress{position:absolute;z-index:3;left:0;right:0;bottom:0;height:3px;background:#ffffff14}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold));transform-origin:left}
+.progress.playing span{animation:progress 20s linear forwards}
+@keyframes progress{to{width:100%}}
+.corner{position:absolute;z-index:4;top:20px;right:22px}
+.corner a{color:#b7d5e4;text-decoration:none;font-size:.82rem}
+.corner a:hover{color:var(--mint)}
+.replay{display:none;margin-top:18px;color:#b8d4df;background:#06131dcc;border:1px solid #ffffff38}
+.arrival.is-finished .replay{display:inline-flex}
+.silent-note{margin-top:22px;color:#9bb0be;font-size:.76rem}
+noscript{position:absolute;z-index:40;inset:0;display:grid;place-items:center;padding:30px;text-align:center;background:#030609;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.scene img{transform:none;opacity:.72}}
+@media(max-width:600px){.content{padding:24px 18px}.moniker{margin-bottom:24px}.narrative{min-height:120px}.corner{top:14px;right:16px}.actions{margin-top:24px}}
+</style>
+</head>
+<body>
+<main aria-label="Singularity University first-person campus">
+<iframe src="./demo/?experience=campus" title="Singularity University campus" allow="fullscreen; gamepad"></iframe>
+</main>
+<section class="arrival" id="arrival" aria-label="First contact cinematic">
+<div class="scene" aria-hidden="true"><img src="./data/arrival-scene.svg" alt=""></div><div class="vignette" aria-hidden="true"></div>
+<div class="corner"><a href="./capabilities.html">Capability Atlas ↗</a></div>
+<div class="content">
+<img class="moniker" src="https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Visualize/development/docs/assets/moniker.svg" alt="The Singularity Workshop">
+<div class="kicker">A place to learn by entering the problem</div>
+<h1>Singularity<br><em>University.</em></h1>
+<div class="narrative" aria-live="polite" aria-atomic="true"><p id="narrative">The Workshop is not just something to read about. It is a place you can enter.</p></div>
+<div class="eyeline" id="beat-label">01 / ARRIVAL · FIRST CONTACT</div>
+<div class="actions">
+<button class="primary" id="explore" type="button">Explore now <span aria-hidden="true"> ↗</span></button>
+<button class="quiet" id="skip" type="button">Skip introduction</button>
+</div>
+<button class="replay" id="replay" type="button">↺ Replay arrival</button>
+<div class="silent-note">No audio starts automatically · keyboard: Enter or Escape to explore</div>
+</div>
+<div class="progress" id="progress" aria-hidden="true"><span></span></div>
+<noscript>This campus experience needs JavaScript enabled. Open the <a href="./capabilities.html">Capability Atlas</a> to explore the learning domains.</noscript>
+</section>
+<script>
+(() => {
+  "use strict";
+  const arrival = document.getElementById("arrival");
+  const narrative = document.getElementById("narrative");
+  const beatLabel = document.getElementById("beat-label");
+  const progress = document.getElementById("progress");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const beats = [
+    ["The Workshop is not just something to read about. It is a place you can enter.", "01 / ARRIVAL · FIRST CONTACT"],
+    ["Learning starts with a real question: what are we trying to understand, build, or change?", "02 / PURPOSE · START WITH THE PROBLEM"],
+    ["Walk the campus. Discover the workshops. Let curiosity choose the next door.", "03 / EXPLORATION · LEARN BY DOING"],
+    ["Every capability has an owner. Follow the path from an idea to implementation, tests, and evidence.", "04 / COMPOSITION · RESPECT THE DOMAINS"],
+    ["The introduction ends here. The next step is yours.", "05 / HANDOFF · TAKE THE CONTROLS"]
+  ];
+  let timer = null;
+  let index = 0;
+  let finished = false;
+  function recordIntent(name) {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem("tsw.fsm-userio.trace.v1") || "[]");
+      const intents = Array.isArray(stored) ? stored : [];
+      intents.push({ Name: name, ProtocolId: null });
+      sessionStorage.setItem("tsw.fsm-userio.trace.v1", JSON.stringify(intents.slice(-50)));
+    } catch { /* Session tracing is optional; it must never block entry. */ }
+  }
+  function showBeat(next) {
+    index = next;
+    narrative.textContent = beats[index][0];
+    beatLabel.textContent = beats[index][1];
+  }
+  function finish(reason) {
+    if (finished) return;
+    finished = true;
+    window.clearInterval(timer);
+    arrival.classList.add("is-finished");
+    arrival.classList.add("is-gone");
+    recordIntent(reason === "complete" ? "Campus.ArrivalCompleted" : "Campus.ArrivalSkipped");
+  }
+  function start() {
+    window.clearInterval(timer);
+    finished = false;
+    index = 0;
+    arrival.classList.remove("is-gone", "is-finished");
+    showBeat(0);
+    progress.classList.remove("playing");
+    void progress.offsetWidth;
+    if (reducedMotion.matches) {
+      beatLabel.textContent = "ARRIVAL · REDUCED MOTION";
+      return;
+    }
+    progress.classList.add("playing");
+    timer = window.setInterval(() => {
+      if (index < beats.length - 1) showBeat(index + 1);
+      else finish("complete");
+    }, 4000);
+  }
+  document.getElementById("explore").addEventListener("click", () => finish("skip"));
+  document.getElementById("skip").addEventListener("click", () => finish("skip"));
+  document.getElementById("replay").addEventListener("click", () => {
+    recordIntent("Campus.ArrivalReplayed");
+    start();
+  });
+  document.addEventListener("keydown", event => {
+    if (!finished && (event.key === "Escape" || event.key === "Enter")) {
+      event.preventDefault();
+      finish("skip");
+    }
+  });
+  reducedMotion.addEventListener?.("change", () => { if (reducedMotion.matches && !finished) start(); });
+  start();
+})();
+</script>
+</body>
+</html>
