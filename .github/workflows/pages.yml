@@ -73,6 +73,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Generate the first-contact cavern through Visualize
+        run: dotnet run --project tools/ArrivalVisualize/ArrivalVisualize.csproj --configuration Release -- _site/data/arrival-scene.svg
+
       - name: Compute the acoustic run from Physics source
         shell: bash
         run: |
@@ -80,7 +83,7 @@ jobs:
           dotnet run --project physics-source/tools/FirstOrderRoomReflectionRunRecordGenerator/FirstOrderRoomReflectionRunRecordGenerator.csproj --configuration Release -- _site/data/first-order-room-reflection.run.json
           dotnet run --project physics-source/tools/FirstOrderRoomReflectionRunRecordGenerator/FirstOrderRoomReflectionRunRecordGenerator.csproj --configuration Release -- physics-source/docs/experiments/first-order-room-reflection.run.json --check
           cmp _site/data/first-order-room-reflection.run.json physics-source/docs/experiments/first-order-room-reflection.run.json
-          printf '%s\n' '${{ steps.physics.outputs.commit }}' > _site/data/physics-source-commit.txt
+          printf '%s\\n' '${{ steps.physics.outputs.commit }}' > _site/data/physics-source-commit.txt
 
       - name: Generate the city and campus maps through Visualize
         run: dotnet run --project tools/CampusVisualize/CampusVisualize.csproj --configuration Release -- _site/data/city-map.svg _site/data/campus-map.svg _site/data/city-places.json _site/data/campus-buildings.json webpage-source/TheSingularityWorkshop/Workshop/Spatial/SingularityCityCatalog.cs webpage-source/TheSingularityWorkshop/Workshop/Spatial/SingularityCampusCatalog.cs
@@ -103,9 +106,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p _site/demo _site/data
+          test -s _site/data/arrival-scene.svg
           cp physics-source/docs/experiments/first-order-room-reflection.svg _site/data/first-order-room-reflection.svg
-          printf '%s\n' '${{ steps.webpage.outputs.commit }}' > _site/data/webpage-source-commit.txt
-          printf '%s\n' '${{ steps.visualize.outputs.commit }}' > _site/data/visualize-source-commit.txt
+          printf '%s\\n' '${{ steps.webpage.outputs.commit }}' > _site/data/webpage-source-commit.txt
+          printf '%s\\n' '${{ steps.visualize.outputs.commit }}' > _site/data/visualize-source-commit.txt
           cp index.html _site/index.html
           cp frontier.html _site/frontier.html
           cp capabilities.html _site/capabilities.html
@@ -127,4 +131,4 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@5083c452b555d7645dd0c8ab01d76008026da436
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@5083c452b555d7645dd0c8ab01d760080da436
