@@ -33,7 +33,7 @@ For the WebGPU renderer proof, use a browser/device with WebGPU enabled. On desk
 
 **Teaching with less friction:** [The Teacher's Workshop](docs/TEACHERS_WORKSHOP.md) is a teacher-first tutorial series for turning recurring classroom tasks into reusable lessons, interactive practice, accessible activities, and evidence-informed improvement. The no-code starting point is the [Teacher Task Brief](docs/TEACHER_TASK_BRIEF.md). Advanced technical routes are optional, and the series labels current capabilities and future integrations honestly.
 
-**Bring a creative idea:** artists, storytellers, designers, musicians, researchers, and students can explore how the Workshop's visual, interactive, simulation, and narrative capabilities might express a subject in a new way. Start with an idea or problem; learn the technology as far as the work requires.
+**Bring a creative idea:** artists, storytellers, designers, musicians, researchers, and students can explore how the Workshop's visual, interactive, simulation, and narrative capabilities might express a subject in a new way. Start with the [Creative Experience Brief](docs/CREATIVE_EXPERIENCE_BRIEF.md) to shape an idea before choosing tools; learn the technology as far as the work requires.
 
 Each course asks you to do something concrete: give meaning to a click, build a scene from a model, compose a capability, hear a reflected path, design a learner activity, or diagnose a mismatch. Course cards point to the relevant Workshop repositories and current learning guides for deeper reading.
 
