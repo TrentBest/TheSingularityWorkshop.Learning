@@ -32,6 +32,9 @@ For the WebGPU renderer proof, use a browser/device with WebGPU enabled. On desk
 
 ## Start with a problem
 
+**Teaching with less friction:** [The Teacher's Workshop](docs/TEACHERS_WORKSHOP.md) is a teacher-first tutorial series for turning recurring classroom tasks into reusable lessons, interactive practice, accessible activities, and evidence-informed improvement. The first episodes require no programming; advanced technical routes are optional. The series labels current capabilities and future integrations honestly.
+
+
 Each course asks you to do something concrete: give meaning to a click, build a scene from a model, compose a capability, hear a reflected path, design a learner activity, or diagnose a mismatch. Course cards point to the relevant Workshop repositories and current learning guides for deeper reading.
 
 Campus movement, course enrollment, and guided-lesson knowledge-check results are recorded by a Learning-owned browser/session bridge as semantic-intent-shaped events. The three `fsm-userio` orientation questions distinguish semantic meaning from raw input, host authority from UI events, and a request from permission or execution; only correct answers record completion. This is not an invocation of the FSM_UserIO runtime input pipeline or proof of practical mastery. The workbench hands the learner to the Behavior Lab, where the .NET host executes real FSM_API transitions. Enrollment and orientation evidence remain in the current browser tab; there is no persistent student account.
