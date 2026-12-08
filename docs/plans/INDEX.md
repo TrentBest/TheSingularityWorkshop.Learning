@@ -10,6 +10,12 @@ Pick the doorway that matches your curiosity.
 
 These plans are guided trails through separate repositories. They teach you what to try, what to observe, and which project owns the deeper reference. They do not imply every linked project is already integrated.
 
+## Choose by who you are and what you need
+
+| Starting point | Start here |
+|---|---|
+| I teach and want practical technology that gives me time back | [The Teacher's Workshop](../TEACHERS_WORKSHOP.md) |
+
 ## Choose by what you’re building
 
 | Mission | Start here |
