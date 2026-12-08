@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [master, development]
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Authorize publication of the validated Pages artifact'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -130,7 +136,7 @@ jobs:
           path: _site
 
   deploy:
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/development') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy
     needs: build
     permissions:
       pages: write
