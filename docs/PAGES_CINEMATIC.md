@@ -46,4 +46,4 @@ A successful Pages build can verify that the Visualize generator ran and the SVG
 
 ## Verification
 
-The Pages workflow runs the .NET 10 generator before assembling the site and asserts that the generated SVG exists and is non-empty. After assembling all root and Blazor HTML documents, it stamps and validates the Jazz Hands signature across every HTML file. The existing adapter test suite, showcase publish, and capability-catalog validator remain separate build steps.
+The Pages workflow runs the .NET 10 generator before assembling the site and asserts that the generated SVG exists and is non-empty. After assembling all root and Blazor HTML documents, it stamps and validates the Jazz Hands signature across every HTML file. The existing adapter test suite, showcase publish, and capability-catalog validator remain separate build steps. Pushes and pull requests assemble and validate artifacts without publishing; deployment requires an explicit `workflow_dispatch` on `development` with `deploy: true`, then uses the pinned CiAi reusable deployer.
