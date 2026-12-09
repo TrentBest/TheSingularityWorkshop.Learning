@@ -221,6 +221,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private float _playerX;
     private float _playerZ = 17f;
     private float _yaw;
+    private float _pitch;
     private DateTime _nextAmbient = DateTime.UtcNow;
     private DateTime _lastMove = DateTime.UtcNow;
 
@@ -473,7 +474,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         var materialId = new VisualizerResourceId(2);
 
         var camera = new Vector3(_playerX, 1.68f, _playerZ);
-        var forward = new Vector3(MathF.Sin(_yaw), 0, -MathF.Cos(_yaw));
+        var pitchCosine = MathF.Cos(_pitch);
+        var forward = new Vector3(MathF.Sin(_yaw) * pitchCosine, MathF.Sin(_pitch), -MathF.Cos(_yaw) * pitchCosine);
         var view = Matrix4x4.CreateLookAt(camera, camera + forward, Vector3.UnitY);
         var aspect = await JS.InvokeAsync<float>("learningCampusGpu.getAspect", "campus-gpu-canvas");
         var projection = Matrix4x4.CreatePerspectiveFieldOfView(MathF.PI / 3f, Math.Max(.2f, aspect), .12f, 100f);
@@ -540,15 +542,16 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     [JSInvokable]
-    public async Task OnCampusFrame(float forward, float strafe, float look, float deltaSeconds)
+    public async Task OnCampusFrame(float forward, float strafe, float lookX, float lookY, float deltaSeconds)
     {
-        if (!_started && (forward != 0 || strafe != 0 || Math.Abs(look) > .01f))
+        if (!_started && (forward != 0 || strafe != 0 || Math.Abs(lookX) > .01f || Math.Abs(lookY) > .01f))
         {
             _started = true;
             _toast = "Welcome to Singularity University. The quad is open.";
         }
         if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen) return;
-        _yaw += look * .0026f;
+        _yaw += lookX * .0026f;
+        _pitch = Math.Clamp(_pitch - lookY * .0026f, -1.12f, 1.12f);
         var direction = new Vector2(MathF.Sin(_yaw), -MathF.Cos(_yaw));
         var side = new Vector2(MathF.Cos(_yaw), MathF.Sin(_yaw));
         var move = direction * forward + side * strafe;
