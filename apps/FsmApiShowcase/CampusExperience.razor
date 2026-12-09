@@ -573,7 +573,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _ambientLine = pulses[(int)(now.TimeOfDay.TotalSeconds / 5) % pulses.Length];
             _nextAmbient = now.AddSeconds(5);
         }
-        if (now - _lastMove < TimeSpan.FromMilliseconds(62) && Math.Abs(look) < .01f && move.LengthSquared() < .01f)
+        if (now - _lastMove < TimeSpan.FromMilliseconds(62) && Math.Abs(lookX) < .01f && Math.Abs(lookY) < .01f && move.LengthSquared() < .01f)
             return;
         _lastMove = now;
         await RenderScene();
