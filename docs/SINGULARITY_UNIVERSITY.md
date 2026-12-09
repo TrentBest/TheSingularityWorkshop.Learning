@@ -21,7 +21,7 @@ flowchart LR
     F --> G["Follow source links for depth"]
 ```
 
-A course card describes a problem, the place where the work happens, an approximate lesson duration, and links to a guided lesson or source repository. The six initial learning routes cover behavior and interaction, visual systems, composition, Physics and sound, learning experiences, and debugging evidence.
+The campus currently exposes six problem-led destinations covering behavior and interaction, visual systems, composition, Physics and sound, learning experiences, and debugging evidence. Their implementation depth is intentionally not presented as uniform: the FSM_UserIO route has a Learning-authored orientation with three scored knowledge checks and a handoff to the executable FSM_API Behavior Lab. The other five routes currently provide a problem statement, a challenge, and a link to specialist source material; they do not yet have dedicated in-world lessons, executable checks, or practical completion evidence. Enrollment is a same-tab intent record, not proof of study or mastery.
 
 ## City and campus source
 
@@ -59,25 +59,31 @@ Learning owns the pedagogy, course structure, learner checkpoints, and the route
 The scripted ORA guide in the `fsm-userio` workbench is a Learning-owned instructional voice, not a canonical StoryBuilder character. Any future named instructor, campus history, or in-world institutional lore should be coordinated through StoryBuilder before being presented as shared canon. The FSM Workbench is now a walk-in classroom physically connected to the campus scene. Its room geometry is transformed into the FSM Workbench footprint from WebPage's campus catalog, and its north-facing doorway follows the catalog's north-edge entrance. The classroom floor, walls, board, desks, podium, and scripted instructor figure are part of the same campus mesh submitted through Visualize; the renderer no longer swaps to a separate classroom-only geometry or hard-coded camera when the lesson opens. Campus movement uses explicit walkability rules: the learner can pass through the centered doorway and move within the room, while the side and rear wall envelope remains blocked. Entering the room preserves the same first-person camera and campus coordinates. Press E near one of the four field stations to inspect its focused panel; when inside the room but outside station range, E opens the guided lesson. Escape closes the active station, lesson, course panel, or map in topmost-first order; E and M are ignored while a modal panel is open, preventing hidden campus actions behind the panel. Closing a panel returns control to the same physical position. The room includes four inspectable field stations: the meaning board, semantic-intent console, authority gate, and evidence terminal. Walk close to a station and press E to inspect its Learning-authored explanation; the evidence terminal leads into the three orientation checks, then the live Behavior Lab. These stations teach the interaction boundary but do not invoke FSM_UserIO or create engineering evidence.
 
 This is still a Learning-authored low-poly teaching interior placed using the current campus catalog. It is not a City-authored canonical building interior, does not establish University Quarter as a completed City district, and does not claim a general-purpose collision or building-interior system. The StoryBuilder recommendation for Singularity University as a distributed civic learning institution remains a proposal pending canon review. Learning owns this course and its assessment; StoryBuilder owns shared-world narrative and canon; City remains authoritative for geographic place identity.
-## Course design contract
+## Course design contract and implementation status
 
-Each course should follow the FSM_COS documentation standard and make these pieces visible:
+Every course is intended to follow the FSM_COS documentation standard and expose seven things: a specific **problem**, the **starting state** and assumptions, the **Workshop path** with package ownership, an action to **try**, an outcome to **observe**, a **checkpoint** that states what is and is not demonstrated, and authoritative links to **go deeper**.
 
-1. **Problem:** a specific outcome the learner wants.
-2. **Starting state:** the inputs and assumptions.
-3. **Workshop path:** which package owns each step and why.
-4. **Try it:** an action the learner can perform.
-5. **Observe:** the expected state, image, data, or sound.
-6. **Checkpoint:** what the result demonstrates and what remains unproven.
-7. **Go deeper:** direct links to authoritative repository documentation and source.
+The current campus implementation is deliberately more modest than that full target:
 
-Keep repository links as deeper reading, not as a substitute for the guided lesson. Prefer one clear action per section, short explanations beside the visual, keyboard-accessible controls, and reduced-motion support.
+| Route | What exists today | What it does not yet prove |
+|---|---|---|
+| FSM_UserIO · Meaning before motion | Three scored orientation checks; same-tab semantic-intent trace; handoff to the live FSM_API Behavior Lab | End-to-end FSM_UserIO runtime integration, durable learner progress, or practical mastery from the orientation alone |
+| Visualize · Build a world from a model | Problem prompt and source link to Visualize | A dedicated guided modeling exercise or learner-authored render |
+| Composition · Compose a capability | Problem prompt and source link to FSM_COS documentation | A runnable composition exercise or verified package handoff |
+| Physics · Hear a reflected path | Problem prompt and source link to the Learning trace guide | A learner-controlled acoustic experiment or measured comparison |
+| Education · Design a student activity | Problem prompt and source link to WebPage education source | A lesson-authoring workflow or persisted learner activity |
+| Debug · Find the first mismatch | Problem prompt and source link to the debugging guide | A guided trace investigation with captured diagnostic evidence |
+
+Course enrollment is a same-tab record of intent. A source link is a route to specialist material, not a completed lesson. The FSM_UserIO orientation records correct answers only, and the Behavior Lab separately demonstrates live FSM_API transitions. Keep those evidence classes distinct in UI, telemetry, and documentation.
+
+For every new route, implementation should add its actual lesson interaction and tests before changing its status or describing it as executable. Do not manufacture evidence by treating a button click, an opened link, or a successful Pages build as learner mastery.
 
 ## Next experiments
 
-- Replace the presentation-layer student loops with WebPage's composed city/education runtime when its host can be safely run in Pages.
-- Give each course a dedicated lesson page that lets a learner run or inspect the promised outcome.
-- Keep tracking what comes from a source catalog, what is generated in CI, what is simulated locally, and what is a future direction.
+1. Give Visualize, Composition, Physics, Education, and Debug dedicated problem-to-proof lessons with an observable result and explicit evidence boundary.
+2. Extract the six route descriptions into a validated course catalog shared by the campus UI, Capability Atlas, and documentation so route metadata cannot silently drift.
+3. Replace the presentation-layer student loops with WebPage's composed city/education runtime only when its host can be safely run in Pages.
+4. Keep source-catalog facts, CI-generated artifacts, local presentation simulation, and future direction visibly distinct.
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop" width="200" /></p>
