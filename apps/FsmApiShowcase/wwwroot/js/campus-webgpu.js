@@ -33,19 +33,26 @@ struct VertexOutput {
     @builtin(position) clipPosition: vec4<f32>,
     @location(0) color: vec4<f32>,
     @location(1) light: f32,
+    @location(2) viewDepth: f32,
 };
 @vertex fn vertexMain(input: VertexInput) -> VertexOutput {
     var output: VertexOutput;
     let instance = instanceData[input.instanceIndex];
     output.clipPosition = frame.mvp * instance.transform * vec4<f32>(input.position, 1.0);
+    output.viewDepth = output.clipPosition.w;
     let normal = normalize(input.normal);
     let sun = normalize(vec3<f32>(-0.38, 0.82, -0.43));
-    output.light = 0.28 + 0.72 * max(dot(normal, sun), 0.0);
+    let diffuse = max(dot(normal, sun), 0.0);
+    let hemisphere = 0.34 + 0.12 * max(normal.y, 0.0);
+    output.light = hemisphere + 0.66 * diffuse;
     output.color = input.color * frame.materialColor * instance.color;
     return output;
 }
 @fragment fn fragmentMain(input: VertexOutput) -> @location(0) vec4<f32> {
-    return vec4<f32>(input.color.rgb * input.light, input.color.a);
+    let litColor = input.color.rgb * input.light;
+    let atmosphericFog = smoothstep(34.0, 88.0, input.viewDepth);
+    let horizonColor = vec3<f32>(0.22, 0.34, 0.37);
+    return vec4<f32>(mix(litColor, horizonColor, atmosphericFog), input.color.a);
 }`;
 
     async function initialize(target) {
@@ -193,7 +200,7 @@ struct VertexOutput {
         const pass = encoder.beginRenderPass({
             colorAttachments: [{
                 view: context.getCurrentTexture().createView(),
-                clearValue: { r: 0.035, g: 0.055, b: 0.065, a: 1 },
+                clearValue: { r: 0.22, g: 0.34, b: 0.37, a: 1 },
                 loadOp: "clear",
                 storeOp: "store"
             }],
