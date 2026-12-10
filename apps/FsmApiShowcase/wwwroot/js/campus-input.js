@@ -79,6 +79,11 @@ window.learningCampusInput = (() => {
             if (!response.ok) throw new Error("Campus place catalog unavailable (" + response.status + ").");
             return await response.text();
         },
+        fetchPhysicsRun: async () => {
+            const response = await fetch("../data/first-order-room-reflection.run.json", { cache: "no-store" });
+            if (!response.ok) throw new Error("Physics acoustic run record unavailable (" + response.status + ").");
+            return await response.text();
+        },
         attach: reference => {
             dotnet = reference;
             active = true;
