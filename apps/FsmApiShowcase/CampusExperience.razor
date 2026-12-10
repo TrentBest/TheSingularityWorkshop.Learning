@@ -74,6 +74,10 @@
                     <button class="enroll-button" @onclick="() => Enroll(courseId)">Join this course <span>↗</span></button>
                 }
                 <a class="source-link" href="@course.Source" target="_blank" rel="noreferrer">Continue into the guided source material ↗</a>
+                @if (courseId == "physics")
+                {
+                    <button class="lab-button" @onclick="OpenPhysicsLab">Open the source-backed acoustic path lab</button>
+                }
                 @if (courseId == "fsm-userio")
                 {
                     <button class="lab-button" @onclick="EnterLab">Enter the live FSM_API lab</button>
@@ -81,6 +85,90 @@
                 }
                 <small class="session-note">Session enrollment is held in this browser tab.</small>
             </article>
+        </div>
+    }
+
+    @if (_physicsLabOpen)
+    {
+        <div class="classroom-overlay" @onclick="ClosePhysicsLab">
+            <section class="classroom-card" @onclick:stopPropagation="true" aria-labelledby="physics-lab-title">
+                <button class="close-door" @onclick="ClosePhysicsLab" aria-label="Close acoustic path lab">×</button>
+                <div class="classroom-kicker">PHYSICS · SOURCE-BACKED RUN ANALYSIS</div>
+                <h2 id="physics-lab-title">Follow the reflected path.</h2>
+                <p>This exhibit reads a computed first-order room-reflection run from the Physics repository. It is not a live simulation and does not synthesize audio.</p>
+                @if (_physicsRunLoaded)
+                {
+                    <div class="course-goal"><span>MODEL / STATUS</span><strong>@_physicsModelId · @_physicsRunStatus</strong></div>
+                    <div class="lesson-checkpoints">
+                        <article class="lesson-question">
+                            <div class="lesson-question-head"><span>DIRECT PATH</span><b>Source → listener</b></div>
+                            <p>Distance: @_physicsDirectDistance.ToString("F2", CultureInfo.InvariantCulture) m · Delay: @_physicsDirectDelayMs.ToString("F2", CultureInfo.InvariantCulture) ms · Estimated level: @_physicsDirectLevel.ToString("F2", CultureInfo.InvariantCulture) dB SPL</p>
+                        </article>
+                        <article class="lesson-question">
+                            <div class="lesson-question-head"><span>FIRST REFLECTION</span><b>@_physicsReflectionSurface</b></div>
+                            <p>Path length: @_physicsReflectionDistance.ToString("F2", CultureInfo.InvariantCulture) m · Delay: @_physicsReflectionDelayMs.ToString("F2", CultureInfo.InvariantCulture) ms · Estimated level: @_physicsReflectionLevel.ToString("F2", CultureInfo.InvariantCulture) dB SPL</p>
+                        </article>
+                    </div>
+                    <div class="lesson-checkpoints">
+                        <article class="lesson-question">
+                            <div class="lesson-question-head"><span>01 / PROPAGATION</span><b>Identify the direct arrival</b></div>
+                            @if (_physicsLessonActions.Contains("DirectDelay"))
+                            {
+                                <p class="lesson-complete">✓ Direct-path delay identified.</p>
+                            }
+                            else
+                            {
+                                <p>Which delay belongs to the straight source-to-listener path?</p>
+                                <button class="lesson-choice" @onclick="RejectPhysicsReflectionDelay">The reflected arrival · @_physicsReflectionDelayMs.ToString("F2", CultureInfo.InvariantCulture) ms</button>
+                                <button class="lesson-choice" @onclick="AcceptPhysicsDirectDelay">The direct arrival · @_physicsDirectDelayMs.ToString("F2", CultureInfo.InvariantCulture) ms</button>
+                            }
+                        </article>
+                        <article class="lesson-question">
+                            <div class="lesson-question-head"><span>02 / GEOMETRY</span><b>Locate the reflecting surface</b></div>
+                            @if (_physicsLessonActions.Contains("ReflectionSurface"))
+                            {
+                                <p class="lesson-complete">✓ Reflecting surface identified.</p>
+                            }
+                            else
+                            {
+                                <p>Which room boundary contributes the modeled first-order reflection?</p>
+                                <button class="lesson-choice" @onclick="RejectPhysicsOtherWall">The opposite Y wall</button>
+                                <button class="lesson-choice" @onclick="AcceptPhysicsReflectionSurface">@_physicsReflectionSurface</button>
+                            }
+                        </article>
+                        <article class="lesson-question">
+                            <div class="lesson-question-head"><span>03 / EVIDENCE</span><b>Respect the model boundary</b></div>
+                            @if (_physicsLessonActions.Contains("ModelBoundary"))
+                            {
+                                <p class="lesson-complete">✓ Path metadata distinguished from audible output.</p>
+                            }
+                            else
+                            {
+                                <p>What does this run provide?</p>
+                                <button class="lesson-choice" @onclick="RejectPhysicsWaveform">A pressure waveform and audible room response</button>
+                                <button class="lesson-choice" @onclick="AcceptPhysicsPathMetadata">Per-path geometric metadata and separate level estimates</button>
+                            }
+                        </article>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(_physicsLessonFeedback))
+                    {
+                        <p class="lesson-feedback">@_physicsLessonFeedback</p>
+                    }
+                    <div class="lesson-progress"><span>INTERPRETATION CHECKPOINTS</span><b>@_physicsLessonActions.Count / 3</b></div>
+                    @if (_physicsLessonActions.Count == 3)
+                    {
+                        <p class="lesson-complete">✓ Run interpreted. The direct and reflected levels remain separate per-path estimates; this file contains no waveform or audible response.</p>
+                    }
+                    <div class="course-goal"><span>MODEL LIMITATIONS</span><strong>Speed of sound: @_physicsSpeed.ToString("F0", CultureInfo.InvariantCulture) m/s</strong></div>
+                    <ul>
+                        @foreach (var limitation in _physicsLimitations)
+                        {
+                            <li>@limitation</li>
+                        }
+                    </ul>
+                    <a class="source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/experiments/first-order-room-reflection.run.json" target="_blank" rel="noreferrer">Inspect the authoritative Physics run record ↗</a>
+                }
+            </section>
         </div>
     }
 
@@ -222,6 +310,21 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _classroomOpen;
     private bool _stationOpen;
     private string _activeStation = "";
+    private bool _physicsLabOpen;
+    private bool _physicsRunLoaded;
+    private string _physicsModelId = "";
+    private string _physicsRunStatus = "";
+    private string _physicsReflectionSurface = "";
+    private double _physicsSpeed;
+    private double _physicsDirectDistance;
+    private double _physicsDirectDelayMs;
+    private double _physicsDirectLevel;
+    private double _physicsReflectionDistance;
+    private double _physicsReflectionDelayMs;
+    private double _physicsReflectionLevel;
+    private string[] _physicsLimitations = [];
+    private readonly HashSet<string> _physicsLessonActions = new(StringComparer.Ordinal);
+    private string _physicsLessonFeedback = "";
     private readonly HashSet<string> _lessonActions = new(StringComparer.Ordinal);
     private string _lessonFeedback = "";
     private float _playerX;
@@ -250,6 +353,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         {
             var json = await JS.InvokeAsync<string>("learningCampusInput.fetchCatalog");
             LoadCatalog(json);
+            var physicsRunJson = await JS.InvokeAsync<string>("learningCampusInput.fetchPhysicsRun");
+            LoadPhysicsRun(physicsRunJson);
             BuildClassroomMesh();
             BuildVisualizerGeometry();
             _gpuBackend = new CampusWebGpuBackend(JS);
@@ -670,7 +775,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _started = true;
             _toast = "Welcome to Singularity University. The quad is open.";
         }
-        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen) return;
+        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen || _physicsLabOpen) return;
         _yaw += lookX * .0026f;
         _pitch = Math.Clamp(_pitch - lookY * .0026f, -1.12f, 1.12f);
         var direction = new Vector2(MathF.Sin(_yaw), -MathF.Cos(_yaw));
@@ -707,7 +812,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     {
         if (key == "escape")
         {
-            if (_stationOpen)
+            if (_physicsLabOpen)
+                ClosePhysicsLab();
+            else if (_stationOpen)
                 CloseStation();
             else if (_classroomOpen)
                 await CloseClassroom();
@@ -726,13 +833,13 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 _mapOpen = false;
                 RecordIntent(new SemanticIntent("Campus.Map.Close"));
             }
-            else if (!_stationOpen && !_classroomOpen && _selectedBuilding is null)
+            else if (!_stationOpen && !_classroomOpen && !_physicsLabOpen && _selectedBuilding is null)
             {
                 _mapOpen = true;
                 RecordIntent(new SemanticIntent("Campus.Map.Open"));
             }
         }
-        else if (key == "e" && !_mapOpen && _selectedBuilding is null && !_classroomOpen && !_stationOpen)
+        else if (key == "e" && !_mapOpen && _selectedBuilding is null && !_classroomOpen && !_stationOpen && !_physicsLabOpen)
         {
             if (IsInsideWorkbench())
             {
@@ -853,6 +960,69 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
+    private void LoadPhysicsRun(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        _physicsModelId = root.GetProperty("modelId").GetString() ?? "unknown";
+        _physicsRunStatus = root.GetProperty("status").GetString() ?? "unknown";
+        _physicsSpeed = root.GetProperty("speedOfSoundMetersPerSecond").GetDouble();
+
+        var direct = root.GetProperty("directObservation");
+        _physicsDirectDistance = direct.GetProperty("distanceMeters").GetDouble();
+        _physicsDirectDelayMs = direct.GetProperty("propagationDelaySeconds").GetDouble() * 1000d;
+        _physicsDirectLevel = direct.GetProperty("receivedLevelDbSpl").GetDouble();
+
+        var reflection = root.GetProperty("reflections").EnumerateArray().First();
+        _physicsReflectionSurface = reflection.GetProperty("surfaceId").GetString() ?? "unknown surface";
+        _physicsReflectionDistance = reflection.GetProperty("pathLengthMeters").GetDouble();
+        _physicsReflectionDelayMs = reflection.GetProperty("propagationDelaySeconds").GetDouble() * 1000d;
+        _physicsReflectionLevel = reflection.GetProperty("receivedLevelDbSpl").GetDouble();
+        _physicsLimitations = root.GetProperty("limitations").EnumerateArray()
+            .Select(item => item.GetString() ?? "")
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .ToArray();
+        _physicsRunLoaded = true;
+    }
+
+    private void OpenPhysicsLab()
+    {
+        _physicsLabOpen = true;
+        RecordIntent(new SemanticIntent("Learning.Physics.AcousticRun.Open"));
+    }
+
+    private void ClosePhysicsLab()
+    {
+        _physicsLabOpen = false;
+        RecordIntent(new SemanticIntent("Learning.Physics.AcousticRun.Close"));
+    }
+
+    private void AnswerPhysicsLesson(string action, bool correct, string feedback)
+    {
+        if (_physicsLessonActions.Contains(action)) return;
+        _physicsLessonFeedback = feedback;
+        if (correct && _physicsLessonActions.Add(action))
+            RecordIntent(new SemanticIntent("Lesson.Physics.AcousticRun." + action));
+    }
+
+    private void RejectPhysicsReflectionDelay() =>
+        AnswerPhysicsLesson("DirectDelay", false, "That is the later reflected path. Compare the straight-line source-to-listener distance with the longer wall-bounce route.");
+
+    private void AcceptPhysicsDirectDelay() =>
+        AnswerPhysicsLesson("DirectDelay", true, "Correct. The direct path is the shorter route and arrives before the wall reflection.");
+
+    private void RejectPhysicsOtherWall() =>
+        AnswerPhysicsLesson("ReflectionSurface", false, "Not this time. The controlled run records a single reflecting boundary; inspect the reflection point and surface identifier.");
+
+    private void AcceptPhysicsReflectionSurface() =>
+        AnswerPhysicsLesson("ReflectionSurface", true, "Correct. The run identifies the maximum-X wall as the first-order reflecting surface.");
+
+    private void RejectPhysicsWaveform() =>
+        AnswerPhysicsLesson("ModelBoundary", false, "A path record is not a pressure waveform. It contains geometric path metadata and separate per-path estimates.");
+
+    private void AcceptPhysicsPathMetadata() =>
+        AnswerPhysicsLesson("ModelBoundary", true, "Correct. This is a computed path record, not an audible room response or a combined listener level.");
+
     private Task OpenClassroom()
     {
         _stationOpen = false;
