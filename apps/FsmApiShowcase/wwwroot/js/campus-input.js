@@ -26,9 +26,10 @@ window.learningCampusInput = (() => {
         keys.delete(keyName(event));
     }
     function onMouseMove(event) {
-        if (document.pointerLockElement === document.querySelector(".campus-world"))
+        if (document.pointerLockElement === document.querySelector(".campus-world")) {
             lookDelta += event.movementX;
             lookDeltaY += event.movementY;
+        }
     }
     function onPointerDown(event) {
         if (event.pointerType === "touch" && !event.target.closest("[data-walk]")) {
