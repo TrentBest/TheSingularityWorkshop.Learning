@@ -628,14 +628,15 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         if (move.LengthSquared() > 1)
             move = Vector2.Normalize(move);
         var step = move * (5.8f * Math.Clamp(deltaSeconds, 0f, .05f));
-        var nextX = _playerX + step.X;
-        var nextZ = _playerZ + step.Y;
-        if (!_buildings.Any(item => CampusWalkability.IsBlockedByBuilding(
-                nextX, nextZ, item.Id, item.X, item.Z, item.Width, item.Depth)))
-        {
-            _playerX = nextX;
-            _playerZ = nextZ;
-        }
+        var resolvedPosition = CampusWalkability.MoveWithAxisSeparation(
+            _playerX,
+            _playerZ,
+            step.X,
+            step.Y,
+            (x, z) => _buildings.Any(item => CampusWalkability.IsBlockedByBuilding(
+                x, z, item.Id, item.X, item.Z, item.Width, item.Depth)));
+        _playerX = resolvedPosition.X;
+        _playerZ = resolvedPosition.Y;
         var now = DateTime.UtcNow;
         if (now >= _nextAmbient)
         {
