@@ -64,6 +64,31 @@ public static class CampusWalkability
     }
 
     /// <summary>Maps the authored classroom mesh into the FSM Workbench catalog footprint.</summary>
+
+    /// <summary>
+    /// Applies movement one axis at a time so a blocked diagonal step can still slide
+    /// along an adjacent wall instead of trapping the learner at the corner.
+    /// </summary>
+    public static Vector2 MoveWithAxisSeparation(
+        float playerX,
+        float playerZ,
+        float deltaX,
+        float deltaZ,
+        Func<float, float, bool> isBlocked)
+    {
+        ArgumentNullException.ThrowIfNull(isBlocked);
+
+        var nextX = playerX + deltaX;
+        if (!isBlocked(nextX, playerZ))
+            playerX = nextX;
+
+        var nextZ = playerZ + deltaZ;
+        if (!isBlocked(playerX, nextZ))
+            playerZ = nextZ;
+
+        return new Vector2(playerX, playerZ);
+    }
+
     public static Vector3 ToWorkbenchWorld(Vector3 localPosition, float centerX, float centerZ) =>
         new(centerX + localPosition.X * .22f, .05f + localPosition.Y * .5f, centerZ - localPosition.Z * .22f);
 }
