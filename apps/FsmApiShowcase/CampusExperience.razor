@@ -197,7 +197,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private Visualizer? _visualizer;
     private readonly VisualizerResourceCatalog _resources = new();
     private readonly List<FaceTriangle> _triangles = [];
-    private readonly List<FaceTriangle> _classroomTriangles = [];    private readonly List<VisualizerInstance> _treeInstances = [];
+    private readonly List<FaceTriangle> _classroomTriangles = [];
+    private readonly List<VisualizerInstance> _treeInstances = [];
     private int _indexCount;
     private int _treeIndexCount;
     private readonly List<Building> _buildings = [];
@@ -597,7 +598,6 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         "debug" => new("🔎", "Find the first mismatch", "Follow a value from player intent to execution to output, then locate the first point it diverges.", "Distinguish a measured signal from an assumption about its cause.", "https://github.com/TrentBest/TheSingularityWorkshop.Learning/blob/development/docs/DEBUG_A_RESULT.md", "SOURCE-LED STUDY · GUIDED EXERCISE PLANNED", "This destination links to the debugging guide; it does not yet provide an interactive trace investigation or captured diagnostic evidence."),
         _ => new("🏛️", "Explore the University", "Walk among living Workshop spaces.", "Find a door, follow your curiosity, and try a course.", "https://github.com/TrentBest/TheSingularityWorkshop.Learning", "CAMPUS EXPLORATION", "Explore the campus and follow the source links for authoritative implementation detail.")
     };
-
     private async Task Begin()
     {
         _started = true;
@@ -667,7 +667,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 RecordIntent(new SemanticIntent("Campus.Map.Close"));
             }
         }
-        else if (key == "m")        {
+        else if (key == "m")
+        {
             if (_mapOpen)
             {
                 _mapOpen = false;
@@ -798,69 +799,3 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         RecordIntent(new SemanticIntent("Campus.Route.Set." + building.Id));
         _toast = "Route set to " + building.Name + ". Follow the campus paths.";
     }
-
-    private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
-    private Task OpenClassroom()
-    {
-        _stationOpen = false;
-        _classroomOpen = true;
-        RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
-        return Task.CompletedTask;
-    }
-    private Task CloseClassroom()
-    {
-        _classroomOpen = false;
-        return Task.CompletedTask;
-    }
-    private int LessonProgress => _lessonActions.Count * 100 / 3;
-    private void AnswerLesson(string action, bool correct, string feedback)
-    {
-        if (_lessonActions.Contains(action)) return;
-        _lessonFeedback = feedback;
-        if (correct && _lessonActions.Add(action))
-            RecordIntent(new SemanticIntent("Lesson.FSMUserIO." + action));
-    }
-    private void RejectRawKey() => AnswerLesson("MeaningDefined", false, "Not quite: a key code identifies the physical input, not the user's requested meaning. Choose the semantic request.");
-    private void AcceptSemanticIntent() => AnswerLesson("MeaningDefined", true, "Correct. The intent carries what the learner means to do; the host interprets it.");
-    private void RejectUiAuthority() => AnswerLesson("HandoffInspected", false, "Not quite: the UI reports the request. It does not grant itself application authority.");
-    private void AcceptHostAuthority() => AnswerLesson("HandoffInspected", true, "Correct. The host owns validation, policy, and the decision to perform an effect.");
-    private void RejectIntentAuthority() => AnswerLesson("BoundaryRecognized", false, "Not quite: expressing an intent does not grant permission or prove that anything executed.");
-    private void AcceptIntentBoundary() => AnswerLesson("BoundaryRecognized", true, "Correct. An intent is evidence of a request—not authorization, execution, or durable identity.");
-    private async Task ContinueToLab()
-    {
-        if (_lessonActions.Count != 3) return;
-        await JS.InvokeVoidAsync("learningUserIo.recordIntent", "Course.Lesson.Checkpoint.fsm-userio");
-        await JS.InvokeVoidAsync("learningCampusInput.openLab");
-    }
-    private void CloseBuilding() => _selectedBuilding = null;
-
-    private static Vector4 LinearColor(string hex)
-    {
-        float Channel(int start)
-        {
-            var s = Convert.ToInt32(hex.Substring(start, 2), 16) / 255f;
-            return s <= .04045f ? s / 12.92f : MathF.Pow((s + .055f) / 1.055f, 2.4f);
-        }
-        return new Vector4(Channel(1), Channel(3), Channel(5), 1);
-    }
-
-    private static string NormalizeHex(string color) => color.Length == 7 && color[0] == '#' ? color.ToUpperInvariant() : "#FFD277";
-    private static string Shade(string hex, float amount)
-    {
-        var clean = NormalizeHex(hex);
-        var channels = new[] { 1, 3, 5 }.Select(i => Math.Clamp((int)(Convert.ToInt32(clean.Substring(i, 2), 16) * amount), 0, 255));
-        return "#" + string.Concat(channels.Select(value => value.ToString("X2", CultureInfo.InvariantCulture)));
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        _self?.Dispose();
-        if (_visualizer is not null)
-            await _visualizer.DisposeAsync();
-    }
-
-    private sealed record FaceTriangle(Vector3 A, Vector3 B, Vector3 C, string Color);
-    private sealed record Building(string Id, string Name, float X, float Z, float Width, float Depth, float Height, string Accent, string Fill);
-    private sealed record CourseInfo(string Icon, string Title, string Summary, string Goal, string Source, string Status, string Evidence);
-    private sealed record WorkbenchStationDetails(string Title, string Prompt, string Detail, string Evidence);
-}
