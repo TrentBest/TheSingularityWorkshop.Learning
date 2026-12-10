@@ -197,8 +197,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private Visualizer? _visualizer;
     private readonly VisualizerResourceCatalog _resources = new();
     private readonly List<FaceTriangle> _triangles = [];
-    private readonly List<FaceTriangle> _classroomTriangles = [];
-    private readonly List<VisualizerInstance> _treeInstances = [];
+    private readonly List<FaceTriangle> _classroomTriangles = [];    private readonly List<VisualizerInstance> _treeInstances = [];
     private int _indexCount;
     private int _treeIndexCount;
     private readonly List<Building> _buildings = [];
@@ -319,21 +318,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _treeInstances.Add(new VisualizerInstance(Matrix4x4.CreateTranslation(x, 0, z), Vector4.One));
         }
 
-        foreach (var b in _buildings)
-        {
-            if (b.Id == "fsm-bench")
-            {
-                // The workbench is a walk-in classroom; its interior mesh supplies the shell and doorway.
-                continue;
-            }
+        foreach (var building in _buildings)
+            AddCampusBuilding(building);
 
-            AddBox(b.X - b.Width / 2, 0.05f, b.Z - b.Depth / 2, b.Width, b.Height, b.Depth, b.Fill, b.Accent);
-            AddBox(b.X - b.Width / 2 - .18f, b.Height - .05f, b.Z - b.Depth / 2 - .18f, b.Width + .36f, .42f, b.Depth + .36f, "#38433f", b.Accent);
-            var doorZ = b.Z + b.Depth / 2 + .055f;
-            AddBox(b.X - .52f, .05f, doorZ, 1.04f, 2.05f, .12f, "#1b292b", "#e6c778");
-            for (var window = -1; window <= 1; window++)
-                AddBox(b.X + window * Math.Min(1.3f, b.Width * .23f) - .2f, 2.55f, doorZ, .4f, .68f, .1f, "#92bec0", "#f4d68a");
-        }
 
         // Seven campus visitors are static geometry in this first GPU proof.
         for (var i = 0; i < 7; i++)
@@ -345,6 +332,90 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             AddBox(x - .22f, .05f, z - .18f, .44f, 1.15f, .36f, color, "#d8bc8b");
             AddBox(x - .18f, 1.2f, z - .16f, .36f, .38f, .32f, "#dfc59a", "#fff0c7");
         }
+    }
+
+    private void AddCampusBuilding(Building building)
+    {
+        if (building.Id == "fsm-bench")
+        {
+            // The walk-in classroom mesh supplies this building's shell and doorway.
+            return;
+        }
+
+        var left = building.X - building.Width / 2;
+        var right = building.X + building.Width / 2;
+        var front = building.Z + building.Depth / 2;
+        var back = building.Z - building.Depth / 2;
+        var wallTop = building.Height;
+        var roofOverhang = .3f;
+        var ridgeHeight = wallTop + 1.25f;
+        var roofLeft = left - roofOverhang;
+        var roofRight = right + roofOverhang;
+        var roofFront = front + roofOverhang;
+        var roofBack = back - roofOverhang;
+
+        // Plinth, wall mass, and a pitched roof turn catalog footprints into recognizable
+        // architectural silhouettes instead of a flat-topped collection of boxes.
+        AddBox(left - .12f, 0, back - .12f, building.Width + .24f, .28f, building.Depth + .24f, "#343f3b", building.Accent);
+        AddBox(left, .28f, back, building.Width, wallTop - .28f, building.Depth, building.Fill, building.Accent);
+        AddQuad(
+            new Vector3(roofLeft, wallTop, roofFront),
+            new Vector3(building.X, ridgeHeight, roofFront),
+            new Vector3(building.X, ridgeHeight, roofBack),
+            new Vector3(roofLeft, wallTop, roofBack),
+            "#35433e");
+        AddQuad(
+            new Vector3(building.X, ridgeHeight, roofFront),
+            new Vector3(roofRight, wallTop, roofFront),
+            new Vector3(roofRight, wallTop, roofBack),
+            new Vector3(building.X, ridgeHeight, roofBack),
+            "#46564d");
+        AddTriangle(
+            new Vector3(roofLeft, wallTop, roofFront),
+            new Vector3(roofRight, wallTop, roofFront),
+            new Vector3(building.X, ridgeHeight, roofFront),
+            building.Accent);
+        AddTriangle(
+            new Vector3(roofRight, wallTop, roofBack),
+            new Vector3(roofLeft, wallTop, roofBack),
+            new Vector3(building.X, ridgeHeight, roofBack),
+            building.Accent);
+        AddBox(building.X - .09f, ridgeHeight - .02f, roofBack, .18f, .18f, roofFront - roofBack, "#26332f", building.Accent);
+
+        // The front elevation has a framed entrance, canopy, and a regular window rhythm.
+        var doorZ = front + .065f;
+        AddBox(building.X - .58f, .28f, doorZ, 1.16f, 2.12f, .14f, "#17272a", "#e6c778");
+        AddBox(building.X - .72f, .24f, doorZ + .03f, .14f, 2.28f, .18f, "#59685b", building.Accent);
+        AddBox(building.X + .58f, .24f, doorZ + .03f, .14f, 2.28f, .18f, "#59685b", building.Accent);
+        AddBox(building.X - .86f, 2.42f, doorZ + .12f, 1.72f, .16f, .62f, "#384a43", building.Accent);
+
+        var columns = Math.Clamp((int)(building.Width / 1.45f), 2, 5);
+        var windowSpacing = building.Width / (columns + 1);
+        var rows = Math.Clamp((int)(building.Height / 3.1f), 1, 3);
+        for (var row = 0; row < rows; row++)
+        {
+            var y = 1.45f + row * 1.75f;
+            for (var column = 0; column < columns; column++)
+            {
+                var x = left + windowSpacing * (column + 1);
+                if (MathF.Abs(x - building.X) < .9f && y < 2.5f)
+                    continue;
+                AddBox(x - .32f, y, doorZ, .64f, .88f, .12f, "#6eaaa9", "#e8d28f");
+                AddBox(x - .035f, y, doorZ + .07f, .07f, .88f, .035f, "#d4c99e", "#d4c99e");
+            }
+        }
+
+        // Side windows and corner piers give the structure depth when approached obliquely.
+        for (var sideWindow = 0; sideWindow < 2; sideWindow++)
+        {
+            var z = back + building.Depth * (sideWindow + 1) / 3f;
+            AddBox(right + .055f, 1.55f, z - .34f, .12f, .82f, .68f, "#6eaaa9", "#e8d28f");
+            AddBox(right + .12f, 1.55f, z - .035f, .035f, .82f, .07f, "#d4c99e", "#d4c99e");
+        }
+        AddBox(left - .12f, .28f, back - .12f, .22f, wallTop - .28f, .22f, "#59665a", building.Accent);
+        AddBox(right - .1f, .28f, back - .12f, .22f, wallTop - .28f, .22f, "#59665a", building.Accent);
+        AddBox(left - .12f, .28f, front - .1f, .22f, wallTop - .28f, .22f, "#59665a", building.Accent);
+        AddBox(right - .1f, .28f, front - .1f, .22f, wallTop - .28f, .22f, "#59665a", building.Accent);
     }
 
     private void BuildClassroomMesh()
@@ -397,8 +468,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         foreach (var triangle in _classroomTriangles)
         {
             _triangles.Add(new FaceTriangle(
-                CampusWalkability.ToWorkbenchWorld(triangle.A, workbench.X, workbench.Z),
-                CampusWalkability.ToWorkbenchWorld(triangle.B, workbench.X, workbench.Z),
+                CampusWalkability.ToWorkbenchWorld(triangle.A, workbench.X, workbench.Z),                CampusWalkability.ToWorkbenchWorld(triangle.B, workbench.X, workbench.Z),
                 CampusWalkability.ToWorkbenchWorld(triangle.C, workbench.X, workbench.Z),
                 triangle.Color));
         }
@@ -597,8 +667,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 RecordIntent(new SemanticIntent("Campus.Map.Close"));
             }
         }
-        else if (key == "m")
-        {
+        else if (key == "m")        {
             if (_mapOpen)
             {
                 _mapOpen = false;
