@@ -84,4 +84,27 @@ public sealed class CampusWalkabilityTests
         Assert.Equal("near", nearest?.Id);
         Assert.Null(outsideRadius);
     }
+
+    [Fact]
+    public void Movement_SlidesAlongAnObstacleWhenTheDiagonalAxisIsBlocked()
+    {
+        var resolved = CampusWalkability.MoveWithAxisSeparation(
+            -2f, 0f, 1.5f, 1.5f,
+            (x, z) => CampusWalkability.IsBlockedByBuilding(x, z, "image-tools", 0, 0, 2, 2));
+
+        Assert.Equal(-2f, resolved.X, 3);
+        Assert.Equal(1.5f, resolved.Y, 3);
+    }
+
+    [Fact]
+    public void Movement_ResolvesTheSecondAxisFromTheAcceptedFirstAxis()
+    {
+        var resolved = CampusWalkability.MoveWithAxisSeparation(
+            -2f, -2f, 1.5f, 1.5f,
+            (x, z) => CampusWalkability.IsBlockedByBuilding(x, z, "image-tools", 0, 0, 2, 2));
+
+        Assert.Equal(-.5f, resolved.X, 3);
+        Assert.Equal(-.5f, resolved.Y, 3);
+    }
+
 }
