@@ -798,7 +798,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         _mapOpen = false;
         RecordIntent(new SemanticIntent("Campus.Route.Set." + building.Id));
         _toast = "Route set to " + building.Name + ". Follow the campus paths.";
-private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
+    }
+
+    private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
     private Task OpenClassroom()
     {
         _stationOpen = false;
