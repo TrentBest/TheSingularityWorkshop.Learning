@@ -40,7 +40,7 @@ This is an executable GPU backend proof connected to Visualize's public frame/re
 
 The WebPage catalog currently marks `city-university` / University Quarter as a future district. This Learning Center is a browser-based educational prototype inspired by the University vision. Its campus layout is generated from WebPage's campus catalog, but the Learning experience does not establish a canonical City district or prove that the entire Singularity City runtime or a finished university has been composed and deployed.
 
-The campus catalog layout and named places come from WebPage. Student movement and ambient campus prompts are a local deterministic presentation simulation, not observations of real users or a live crowd simulation. The WebGPU campus renderer depth-tests its low-poly surfaces. The optional map remains a generated SVG artifact.
+The campus catalog layout and named places come from WebPage. Student movement, ambient prompts, and the seven looping visitor figures are deterministic Learning-owned presentation; the visitors use shared low-poly geometry and revisioned instance transforms around the plaza. They are not observations of real users, autonomous agents, or a live crowd simulation. The WebGPU campus renderer depth-tests its low-poly surfaces. The optional map remains a generated SVG artifact.
 
 The existing Education page in WebPage describes shared lessons, lesson blocks, teacher overlays, learner workspaces, and question/recognition flows. Those are useful learning-design patterns. They should be cited as concepts from that host, not represented as capabilities of this static Pages prototype.
 
