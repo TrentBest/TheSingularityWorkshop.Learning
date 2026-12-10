@@ -104,7 +104,7 @@ public sealed class CampusWalkabilityTests
             (x, z) => CampusWalkability.IsBlockedByBuilding(x, z, "image-tools", 0, 0, 2, 2));
 
         Assert.Equal(-.5f, resolved.X, 3);
-        Assert.Equal(-.5f, resolved.Y, 3);
+        Assert.Equal(-2f, resolved.Y, 3);
     }
 
 }
