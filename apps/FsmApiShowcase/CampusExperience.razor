@@ -199,8 +199,14 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private readonly List<FaceTriangle> _triangles = [];
     private readonly List<FaceTriangle> _classroomTriangles = [];
     private readonly List<VisualizerInstance> _treeInstances = [];
+    private readonly List<VisitorPath> _visitorPaths = [];
+    private readonly List<VisualizerInstance> _visitorInstances = [];
+    private ulong _visitorRevision;
+    private double _visitorClock;
+    private DateTime _lastVisitorUpdate = DateTime.UtcNow;
     private int _indexCount;
     private int _treeIndexCount;
+    private int _visitorIndexCount;
     private readonly List<Building> _buildings = [];
     private readonly HashSet<string> _enrolled = new(StringComparer.Ordinal);
     private DotNetObjectReference<CampusExperience>? _self;
@@ -323,15 +329,17 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             AddCampusBuilding(building);
 
 
-        // Seven campus visitors are static geometry in this first GPU proof.
+        // Seven ambient visitor paths are deterministic presentation animation, not crowd AI.
+        _visitorPaths.Clear();
+        var visitorColors = new[] { "#d99465", "#76b6c1", "#99c47a", "#b7a0d2" };
         for (var i = 0; i < 7; i++)
         {
-            var angle = i * 1.7f;
-            var x = MathF.Sin(angle) * (3.2f + (i % 3) * 1.1f);
-            var z = -7f + MathF.Cos(angle * .7f) * (2.4f + (i % 2));
-            var color = new[] { "#d99465", "#76b6c1", "#99c47a", "#b7a0d2" }[i % 4];
-            AddBox(x - .22f, .05f, z - .18f, .44f, 1.15f, .36f, color, "#d8bc8b");
-            AddBox(x - .18f, 1.2f, z - .16f, .36f, .38f, .32f, "#dfc59a", "#fff0c7");
+            _visitorPaths.Add(new VisitorPath(
+                i * 1.7f,
+                3.2f + (i % 3) * 1.1f,
+                2.4f + (i % 2),
+                .12f + (i % 4) * .025f,
+                LinearColor(visitorColors[i % visitorColors.Length])));
         }
     }
 
@@ -491,6 +499,19 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         _resources.SetGeometry(new VisualizerResourceId(3), treeGeometry);
         _resources.SetInstances(new VisualizerResourceId(4), new VisualizerInstanceBuffer(1, _treeInstances));
 
+        // One shared low-poly character mesh is animated through per-visitor instance transforms.
+        var visitorTriangles = new List<FaceTriangle>();
+        AddBox(visitorTriangles, -.2f, .48f, -.12f, .4f, .48f, .24f, "#87948a", "#b9a783");
+        AddBox(visitorTriangles, -.145f, .98f, -.12f, .29f, .3f, .24f, "#dfc59a", "#fff0c7");
+        AddBox(visitorTriangles, -.3f, .5f, -.1f, .1f, .44f, .2f, "#87948a", "#b9a783");
+        AddBox(visitorTriangles, .2f, .5f, -.1f, .1f, .44f, .2f, "#87948a", "#b9a783");
+        AddBox(visitorTriangles, -.17f, .05f, -.1f, .14f, .44f, .2f, "#46534c", "#b9a783");
+        AddBox(visitorTriangles, .03f, .05f, -.1f, .14f, .44f, .2f, "#46534c", "#b9a783");
+        var visitorGeometry = CreateGeometry(1, visitorTriangles);
+        _visitorIndexCount = visitorGeometry.Indices.Count;
+        _resources.SetGeometry(new VisualizerResourceId(5), visitorGeometry);
+        UpdateVisitorInstances();
+
         _resources.SetMaterial(new VisualizerResourceId(2), new VisualizerMaterial(1, Vector4.One));
     }
 
@@ -539,8 +560,36 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private static void AddTriangle(List<FaceTriangle> target, Vector3 a, Vector3 b, Vector3 c, string color) =>
         target.Add(new FaceTriangle(a, b, c, NormalizeHex(color)));
 
+    private void UpdateVisitorInstances()
+    {
+        var now = DateTime.UtcNow;
+        _visitorClock += Math.Clamp((now - _lastVisitorUpdate).TotalSeconds, 0, .1);
+        _lastVisitorUpdate = now;
+        _visitorInstances.Clear();
+
+        foreach (var visitor in _visitorPaths)
+        {
+            var angle = visitor.Phase + (float)_visitorClock * visitor.Speed;
+            var x = MathF.Cos(angle) * visitor.RadiusX;
+            var z = -7f + MathF.Sin(angle) * visitor.RadiusZ;
+            var velocityX = -MathF.Sin(angle) * visitor.RadiusX;
+            var velocityZ = MathF.Cos(angle) * visitor.RadiusZ;
+            var heading = MathF.Atan2(velocityX, -velocityZ);
+            var stepBob = .025f * (1f + MathF.Sin((float)_visitorClock * 4f + visitor.Phase));
+            var transform = Matrix4x4.CreateRotationY(heading) *
+                            Matrix4x4.CreateTranslation(x, stepBob, z);
+            _visitorInstances.Add(new VisualizerInstance(transform, visitor.Tint));
+        }
+
+        _visitorRevision++;
+        _resources.SetInstances(
+            new VisualizerResourceId(6),
+            new VisualizerInstanceBuffer(_visitorRevision, _visitorInstances));
+    }
+
     private async Task RenderScene()
     {
+        UpdateVisitorInstances();
         var geometryId = new VisualizerResourceId(1);
         var materialId = new VisualizerResourceId(2);
 
@@ -555,7 +604,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             new(geometryId, materialId, Matrix4x4.Identity, _indexCount, 0, 0,
                 VisualizerRepresentation.Near),
             new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
-                VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count)
+                VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count),
+            new(new VisualizerResourceId(5), materialId, Matrix4x4.Identity, _visitorIndexCount, 0, 0,
+                VisualizerRepresentation.Near, new VisualizerResourceId(6), _visitorInstances.Count)
         };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
         await _visualizer!.RenderAsync(frame);
@@ -862,6 +913,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private sealed record FaceTriangle(Vector3 A, Vector3 B, Vector3 C, string Color);
+    private sealed record VisitorPath(float Phase, float RadiusX, float RadiusZ, float Speed, Vector4 Tint);
     private sealed record Building(string Id, string Name, float X, float Z, float Width, float Depth, float Height, string Accent, string Fill);
     private sealed record CourseInfo(string Icon, string Title, string Summary, string Goal, string Source, string Status, string Evidence);
     private sealed record WorkbenchStationDetails(string Title, string Prompt, string Detail, string Evidence);
