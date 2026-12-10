@@ -63,3 +63,8 @@ For the exact source, reproducible commands, and verification boundaries, use th
 
 <!-- THE SINGULARITY WORKSHOP FOOTER -->
 <p align="center"><img src="https://raw.githubusercontent.com/TrentBest/FSM_API/master/Documentation/Branding/TheSingularityWorkshop.png" alt="The Singularity Workshop" width="200" /></p>
+
+
+## Campus acoustic path lab
+
+The campus Physics destination includes a source-backed interpretation exercise populated from the Physics repository's generated `first-order-room-reflection.run.json`. It presents the direct and first-order reflected path lengths, propagation delays, and separate per-path level estimates, then checks whether the learner can identify the direct arrival, the reflecting surface, and the limits of the run record. The exercise is a Learning-owned reader of Physics output: it is not a live acoustic simulation, pressure waveform, audible room response, or combined listener-level calculation. The source record and its limitations remain authoritative in the [Physics experiment](https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/experiments/first-order-room-reflection.run.json).
