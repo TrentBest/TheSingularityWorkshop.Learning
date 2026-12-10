@@ -78,6 +78,10 @@
                 {
                     <button class="lab-button" @onclick="OpenPhysicsLab">Open the source-backed acoustic path lab</button>
                 }
+                @if (courseId == "visualize")
+                {
+                    <button class="lab-button" @onclick="OpenVisualizeLab">Inspect the live Visualize scene</button>
+                }
                 @if (courseId == "fsm-userio")
                 {
                     <button class="lab-button" @onclick="EnterLab">Enter the live FSM_API lab</button>
@@ -85,6 +89,80 @@
                 }
                 <small class="session-note">Session enrollment is held in this browser tab.</small>
             </article>
+        </div>
+    }
+
+    @if (_visualizeLabOpen)
+    {
+        <div class="classroom-overlay" @onclick="CloseVisualizeLab">
+            <section class="classroom-card" @onclick:stopPropagation="true" aria-labelledby="visualize-lab-title">
+                <button class="close-door" @onclick="CloseVisualizeLab" aria-label="Close Visualize scene lab">×</button>
+                <div class="classroom-kicker">VISUALIZE · LIVE SCENE INSPECTION</div>
+                <h2 id="visualize-lab-title">One world. Reusable geometry.</h2>
+                <p>These counts come from the Learning scene currently submitted through Visualize. They describe the scene structure—not frame rate, GPU timing, or a performance benchmark.</p>
+                <div class="lesson-checkpoints">
+                    <article class="lesson-question">
+                        <div class="lesson-question-head"><span>SCENE GEOMETRY</span><b>Catalog-backed campus</b></div>
+                        <p>Catalog places: @_buildings.Count · Campus triangles: @(_indexCount / 3) · Shared tree-mesh triangles: @(_treeIndexCount / 3) · Shared visitor-mesh triangles: @(_visitorIndexCount / 3)</p>
+                    </article>
+                    <article class="lesson-question">
+                        <div class="lesson-question-head"><span>INSTANCE DATA</span><b>Transforms over shared meshes</b></div>
+                        <p>Tree instances: @_treeInstances.Count · Visitor instances: @_visitorInstances.Count · Distinct instanced groups: 2</p>
+                    </article>
+                </div>
+                <div class="lesson-checkpoints">
+                    <article class="lesson-question">
+                        <div class="lesson-question-head"><span>01 / REUSE</span><b>Why instance the grove?</b></div>
+                        @if (_visualizeLessonActions.Contains("SharedGeometry"))
+                        {
+                            <p class="lesson-complete">✓ Shared geometry distinguished from repeated instances.</p>
+                        }
+                        else
+                        {
+                            <p>Why can eighteen trees use one geometry resource?</p>
+                            <button class="lesson-choice" @onclick="RejectVisualizeDuplicatedMeshes">Each tree needs its own duplicated vertex and index buffers.</button>
+                            <button class="lesson-choice" @onclick="AcceptVisualizeSharedGeometry">One mesh is reused while instance transforms place each tree.</button>
+                        }
+                    </article>
+                    <article class="lesson-question">
+                        <div class="lesson-question-head"><span>02 / REVISION</span><b>Follow ambient motion</b></div>
+                        @if (_visualizeLessonActions.Contains("InstanceRevision"))
+                        {
+                            <p class="lesson-complete">✓ Instance data distinguished from mesh topology.</p>
+                        }
+                        else
+                        {
+                            <p>As the seven visitors move, which resource changes?</p>
+                            <button class="lesson-choice" @onclick="RejectVisualizeTopology">The shared character mesh's vertex topology every frame.</button>
+                            <button class="lesson-choice" @onclick="AcceptVisualizeInstanceRevision">The visitor instance transforms and their resource revision.</button>
+                        }
+                    </article>
+                    <article class="lesson-question">
+                        <div class="lesson-question-head"><span>03 / EVIDENCE</span><b>Know the runtime boundary</b></div>
+                        @if (_visualizeLessonActions.Contains("RuntimeProof"))
+                        {
+                            <p class="lesson-complete">✓ CI evidence distinguished from device acceptance.</p>
+                        }
+                        else
+                        {
+                            <p>What is still required before this adapter can claim verified hardware instancing?</p>
+                            <button class="lesson-choice" @onclick="RejectVisualizeCiOnly">A successful CI compile alone.</button>
+                            <button class="lesson-choice" @onclick="AcceptVisualizeDeviceProof">A real browser/device visual run of the repeated-geometry scene.</button>
+                        }
+                    </article>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_visualizeLessonFeedback))
+                {
+                    <p class="lesson-feedback">@_visualizeLessonFeedback</p>
+                }
+                <div class="lesson-progress"><span>SCENE INTERPRETATION CHECKPOINTS</span><b>@_visualizeLessonActions.Count / 3</b></div>
+                @if (_visualizeLessonActions.Count == 3)
+                {
+                    <p class="lesson-complete">✓ Scene structure understood. The adapter's build evidence is not a substitute for browser/device visual acceptance.</p>
+                }
+                <a class="source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Visualize/blob/development/README.md" target="_blank" rel="noreferrer">Inspect Visualize's authoritative contracts ↗</a>
+                <a class="source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Learning/blob/development/docs/CAMPUS_GPU_RENDERER.md" target="_blank" rel="noreferrer">Inspect this adapter's implementation and evidence ↗</a>
+            </section>
         </div>
     }
 
@@ -311,6 +389,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _stationOpen;
     private string _activeStation = "";
     private bool _physicsLabOpen;
+    private bool _visualizeLabOpen;
+    private readonly HashSet<string> _visualizeLessonActions = new(StringComparer.Ordinal);
+    private string _visualizeLessonFeedback = "";
     private bool _physicsRunLoaded;
     private string _physicsModelId = "";
     private string _physicsRunStatus = "";
@@ -775,7 +856,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _started = true;
             _toast = "Welcome to Singularity University. The quad is open.";
         }
-        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen || _physicsLabOpen) return;
+        if (!_started || _mapOpen || _selectedBuilding is not null || _classroomOpen || _stationOpen || _physicsLabOpen || _visualizeLabOpen) return;
         _yaw += lookX * .0026f;
         _pitch = Math.Clamp(_pitch - lookY * .0026f, -1.12f, 1.12f);
         var direction = new Vector2(MathF.Sin(_yaw), -MathF.Cos(_yaw));
@@ -812,7 +893,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     {
         if (key == "escape")
         {
-            if (_physicsLabOpen)
+            if (_visualizeLabOpen)
+                CloseVisualizeLab();
+            else if (_physicsLabOpen)
                 ClosePhysicsLab();
             else if (_stationOpen)
                 CloseStation();
@@ -833,13 +916,13 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 _mapOpen = false;
                 RecordIntent(new SemanticIntent("Campus.Map.Close"));
             }
-            else if (!_stationOpen && !_classroomOpen && !_physicsLabOpen && _selectedBuilding is null)
+            else if (!_stationOpen && !_classroomOpen && !_physicsLabOpen && !_visualizeLabOpen && _selectedBuilding is null)
             {
                 _mapOpen = true;
                 RecordIntent(new SemanticIntent("Campus.Map.Open"));
             }
         }
-        else if (key == "e" && !_mapOpen && _selectedBuilding is null && !_classroomOpen && !_stationOpen && !_physicsLabOpen)
+        else if (key == "e" && !_mapOpen && _selectedBuilding is null && !_classroomOpen && !_stationOpen && !_physicsLabOpen && !_visualizeLabOpen)
         {
             if (IsInsideWorkbench())
             {
@@ -960,6 +1043,44 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private void EnterLab() => JS.InvokeVoidAsync("learningCampusInput.openLab");
+    private void OpenVisualizeLab()
+    {
+        _visualizeLabOpen = true;
+        RecordIntent(new SemanticIntent("Learning.Visualize.Scene.Inspect"));
+    }
+
+    private void CloseVisualizeLab()
+    {
+        _visualizeLabOpen = false;
+        RecordIntent(new SemanticIntent("Learning.Visualize.Scene.Close"));
+    }
+
+    private void AnswerVisualizeLesson(string action, bool correct, string feedback)
+    {
+        if (_visualizeLessonActions.Contains(action)) return;
+        _visualizeLessonFeedback = feedback;
+        if (correct && _visualizeLessonActions.Add(action))
+            RecordIntent(new SemanticIntent("Lesson.Visualize.Scene." + action));
+    }
+
+    private void RejectVisualizeDuplicatedMeshes() =>
+        AnswerVisualizeLesson("SharedGeometry", false, "Not quite. Instancing reuses the geometry and varies the per-instance transform and tint.");
+
+    private void AcceptVisualizeSharedGeometry() =>
+        AnswerVisualizeLesson("SharedGeometry", true, "Correct. The grove uploads one tree mesh and reuses it with eighteen instance records.");
+
+    private void RejectVisualizeTopology() =>
+        AnswerVisualizeLesson("InstanceRevision", false, "Not quite. The visitor mesh stays shared; their positions and headings change in instance data.");
+
+    private void AcceptVisualizeInstanceRevision() =>
+        AnswerVisualizeLesson("InstanceRevision", true, "Correct. The host updates the instance resource revision while the character mesh remains unchanged.");
+
+    private void RejectVisualizeCiOnly() =>
+        AnswerVisualizeLesson("RuntimeProof", false, "A build and adapter test do not prove a particular browser/driver can render the repeated-geometry scene.");
+
+    private void AcceptVisualizeDeviceProof() =>
+        AnswerVisualizeLesson("RuntimeProof", true, "Correct. Hardware capability remains provisional until the actual campus scene is visually verified on a browser/device.");
+
     private void LoadPhysicsRun(string json)
     {
         using var document = JsonDocument.Parse(json);
