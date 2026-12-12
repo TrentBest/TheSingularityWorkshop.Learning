@@ -117,6 +117,12 @@ jobs:
           printf '%s\n' '${{ steps.webpage.outputs.commit }}' > _site/data/webpage-source-commit.txt
           printf '%s\n' '${{ steps.visualize.outputs.commit }}' > _site/data/visualize-source-commit.txt
           cp index.html _site/index.html
+          grep -F 'LIVE CAMPUS' _site/index.html
+          for beat in 'THE CAMPUS IS IN MOTION' 'FOLLOW YOUR CURIOSITY' 'MANY DOMAINS, ONE CAMPUS' 'SEE THE ACTUAL ENVIRONMENT' 'YOUR STORY STARTS HERE'; do
+            grep -F "$beat" _site/index.html >/dev/null || { echo "Missing campus prologue beat: $beat"; exit 1; }
+          done
+          ! grep -F 'arrival-scene.svg' _site/index.html
+          grep -F 'body[data-beat="4"] main iframe' _site/index.html
           cp frontier.html _site/frontier.html
           cp capabilities.html _site/capabilities.html
           cp data/capabilities.json _site/data/capabilities.json
