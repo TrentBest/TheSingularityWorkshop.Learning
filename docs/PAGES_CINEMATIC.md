@@ -2,48 +2,51 @@
 
 ## Experience purpose
 
-The Learning Center opens with a short, silent-first cinematic introduction to Singularity University. It is a threshold into the educational experience, not a substitute for the campus or a generic Workshop trailer.
+The Learning Center opens with a silent-first prologue over the actual Singularity University campus. The Blazor/WebGPU world is visible behind the credits, so the visitor sees the environment before taking control. The opening is a threshold into the educational experience, not a generic Workshop trailer or a static illustration standing in for the world.
 
-The visitor sees the Learning identity, a narrow cavern passage, and five short narrative beats:
+Five authored beats run for approximately twenty-five seconds:
 
-1. **Arrival:** the Workshop is a place to enter, not only read about.
-2. **Purpose:** learning begins with a real question or problem.
-3. **Composition:** follow capabilities to their owning repositories and keep their responsibilities distinct.
-4. **Proof:** inspect the Visualize-generated SVG artifact, clearly labelled as static CPU/SVG output rather than live 3D.
-5. **Handoff:** the visitor takes control, explores the campus, finds a workshop, and tries a lesson.
+1. **Arrival:** the campus is already in motion; the visitor sees the same world they will enter.
+2. **Purpose:** learning spaces are destinations for problem-led exploration, not a conventional menu.
+3. **Composition:** each Workshop domain retains its own responsibility.
+4. **Proof:** the live campus scene is identified as the Visualize/WebGPU-backed environment, with the existing device-validation boundary preserved.
+5. **Handoff:** the credits clear and the visitor takes control in the same first-person scene.
 
-The sequence runs for approximately twenty seconds. **Explore now**, **Skip introduction**, Enter, and Escape provide immediate entry. The Capability Atlas remains reachable during the opening. Replay is available after the opening has been dismissed.
+The iframe is reframed with restrained CSS transforms between beats. This is a presentation crop of one live camera view, not a world-space camera rail or five separately staged locations. **Explore now**, **Skip introduction**, Enter, and Escape provide immediate entry. The Capability Atlas remains reachable during the opening. Replay is available after the opening has been dismissed.
 
 ## Implementation and ownership
 
-- \`index.html\` owns the browser presentation, narrative timing, skip/replay controls, reduced-motion behavior, and same-tab arrival trace.
-- \`tools/ArrivalVisualize\` creates the cavern SVG through the CPU-side static SVG backend in the real Visualize project.
-- \`.github/workflows/pages.yml\` checks out Visualize's development source, runs the generator, and includes the generated \`data/arrival-scene.svg\` in the Pages artifact.
-- The existing Blazor WebAssembly campus remains the first-person environment at \`demo/?experience=campus\`.
-- The campus and the FSM_API Behavior Lab remain Learning-owned experiences. The cinematic does not move domain implementation into Learning or StoryBuilder.
+- `index.html` owns the browser presentation, beat timing, CSS framing, skip/replay controls, reduced-motion behavior, and same-tab arrival trace.
+- The campus experience at `demo/?experience=campus` owns the actual first-person world, movement, classroom geometry, ambient visitor presentation, and WebGPU scene submission.
+- `tools/ArrivalVisualize` still generates a static cavern SVG artifact for its own source-backed illustration/proof use; it is no longer the visual substitute behind the opening credits.
+- The campus and FSM_API Behavior Lab remain Learning-owned experiences. The prologue does not move domain implementation into Learning or StoryBuilder.
 
-The SVG is generated from Visualizer geometry and is a static illustration. CSS animates its browser presentation; it is not a live 3D cavern, a GPU rendering session, a Physics simulation, or an output from Renderer. The campus handoff is a separate Blazor/WebGPU experience with its own documented implementation and limitations.
+The seven visitor figures are deterministic presentation animation, not autonomous agents, real student observations, dialogue characters, or a live crowd simulation. The campus adapter's WebGPU/device limitations remain as documented in [the campus renderer brief](CAMPUS_GPU_RENDERER.md).
 
-## StoryBuilder coordination
+## StoryBuilder and FSM_UserIO coordination
 
-The shared visual handshake is stamped into every HTML document in the assembled Pages artifact: 👐 **JAZZ HANDS** remains visible, links to the StoryBuilder Pages experience, and respects reduced motion. The build validates its presence on every HTML document. The shared narrative and visitor-handoff conventions follow StoryBuilder's [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md) and [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md).
+The shared visitor grammar follows StoryBuilder's [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md) and [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md). StoryBuilder owns shared narrative grammar and continuity; Learning owns campus pedagogy, scene implementation, authored dialogue, and evidence.
 
-StoryBuilder owns shared narrative grammar and continuity patterns. Learning owns the university story, factual claims, assets, interaction choices, campus implementation, and its evidence. This page consumes the shared design contract without adding a runtime dependency on StoryBuilder.
+FSM_UserIO's [BLACKOUT PROTOCOL](https://github.com/TrentBest/FSM_UserIO/blob/development/docs/demos/blackout-protocol.html) is a reference for its first-person world reveal, mission framing, and persistent player agency. Learning borrows those interaction principles without copying its fiction or claiming that Learning invokes the FSM_UserIO runtime. The Learning bridge continues to record semantic-intent-shaped events in same-tab session storage.
+
+## Classroom direction
+
+The current FSM Workbench is a walk-in classroom with a scripted instructor figure and four inspectable stations. It is not yet a reactive teacher-led lesson. The next increment is an authored classroom episode: an observable demonstration is already underway; the teacher acknowledges the arriving learner; the learner can approach and manipulate a meaningful prop; and the teacher's next line is selected from the actual observed outcome. The first pilot will use the Workbench's existing physical room and handoff to the FSM_API Behavior Lab. A neutral greeting is used unless the host supplies a learner name; no identity is invented.
 
 ## Accessibility and visitor control
 
 - The opening is silent by default; no audio plays automatically.
-- The sequence has immediate skip and explore actions, plus replay.
+- Skip, Explore now, and Replay remain available.
 - Enter and Escape dismiss the sequence.
-- \`prefers-reduced-motion\` disables the timed camera movement and automatic progression.
-- The Capability Atlas remains available without entering the campus.
-- The campus itself provides the first-person controls and in-world help.
-- The arrival trace is optional, same-tab session data shaped like \`SemanticIntent\`; a storage failure never blocks entry.
+- Reduced-motion mode removes the timed framing/progression and leaves a direct entry path.
+- The Capability Atlas remains reachable without entering the campus.
+- The campus itself provides first-person controls and in-world help.
+- The arrival trace is optional, same-tab session data shaped like `SemanticIntent`; storage failure never blocks entry.
 
 ## Evidence boundaries
 
-A successful Pages build can verify that the Visualize generator ran and the SVG was assembled into the artifact. It does not verify how the scene looks on every display, prove a live 3D renderer, or establish that the visitor completed a lesson. Browser/device validation remains a separate observation.
+A successful Pages build can verify that the opening markup and campus artifact were assembled. It does not verify how the scene looks on every display or certify browser/device WebGPU support. The framing is a CSS crop of one live scene, not a camera path. Classroom teacher behavior described above is planned until the teacher actor and lesson state machine are implemented and tested. Browser/device visual acceptance remains a separate observation.
 
-## Verification
+## Verification and publication
 
-The Pages workflow runs the .NET 10 generator before assembling the site and asserts that the generated SVG exists and is non-empty. After assembling all root and Blazor HTML documents, it stamps and validates the Jazz Hands signature across every HTML file. The existing adapter test suite, showcase publish, and capability-catalog validator remain separate build steps. Pushes and pull requests assemble and validate artifacts without publishing; deployment requires an explicit `workflow_dispatch` on `development` with `deploy: true`, then uses the pinned CiAi reusable deployer.
+The Pages workflow runs the .NET 10 Visualize generator and asserts that its SVG artifact exists and is non-empty. After assembling root and Blazor HTML documents, it stamps and validates the Jazz Hands signature across every HTML file. The adapter tests, showcase publish, and capability-catalog validator remain separate build steps. Pushes and pull requests assemble and validate artifacts without publishing; deployment requires an explicit `workflow_dispatch` on `development` with `deploy: true`, then uses the pinned CiAi reusable deployer.
