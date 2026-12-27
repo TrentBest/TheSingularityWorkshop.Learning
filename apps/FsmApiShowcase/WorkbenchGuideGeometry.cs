@@ -3,6 +3,9 @@ using TheSingularityWorkshop.Visualize;
 
 namespace TheSingularityWorkshop.Learning.FsmApiShowcase;
 
+/// <summary>Authored, deterministic performance cues for the Workbench guide.</summary>
+public enum WorkbenchGuidePose { Tableau, WelcomingLearner, InvitingLever, ConsideringPrediction, PresentingOutcome }
+
 /// <summary>
 /// Builds the scripted Workbench guide as separate scene geometry.
 /// Its facing direction is a presentation cue, not an autonomous agent or runtime actor.
@@ -13,15 +16,21 @@ public static class WorkbenchGuideGeometry
         ulong revision,
         float buildingCenterX,
         float buildingCenterZ,
-        bool attendingLearner)
+        WorkbenchGuidePose pose)
     {
         var faces = new List<(Vector3 A, Vector3 B, Vector3 C, Vector4 Color)>();
         var coat = new Vector4(.22f, .39f, .38f, 1f);
-        var trim = attendingLearner
-            ? new Vector4(.45f, .92f, .72f, 1f)
-            : new Vector4(.78f, .68f, .42f, 1f);
+        var trim = pose switch
+        {
+            WorkbenchGuidePose.Tableau => new Vector4(.78f, .68f, .42f, 1f),
+            WorkbenchGuidePose.WelcomingLearner => new Vector4(.45f, .92f, .72f, 1f),
+            WorkbenchGuidePose.InvitingLever => new Vector4(.98f, .72f, .32f, 1f),
+            WorkbenchGuidePose.ConsideringPrediction => new Vector4(.48f, .78f, .98f, 1f),
+            WorkbenchGuidePose.PresentingOutcome => new Vector4(.55f, .94f, .62f, 1f),
+            _ => throw new ArgumentOutOfRangeException(nameof(pose))
+        };
         var face = new Vector4(.78f, .62f, .46f, 1f);
-        var facing = attendingLearner ? -1f : 1f;
+        var facing = pose is WorkbenchGuidePose.WelcomingLearner or WorkbenchGuidePose.InvitingLever or WorkbenchGuidePose.PresentingOutcome ? -1f : 1f;
 
         // ORA stands beside the central demonstration table, facing the instrument
         // before arrival and turning toward the doorway when the episode begins.
@@ -30,7 +39,14 @@ public static class WorkbenchGuideGeometry
         AddBox(faces, 1.12f, .02f, -6.82f, .2f, .48f, .28f, buildingCenterX, buildingCenterZ, new Vector4(.16f, .23f, .25f, 1f));
         AddBox(faces, 1.48f, .02f, -6.82f, .2f, .48f, .28f, buildingCenterX, buildingCenterZ, new Vector4(.16f, .23f, .25f, 1f));
         AddBox(faces, .91f, .58f, -6.8f, .22f, .62f, .3f, buildingCenterX, buildingCenterZ, coat);
-        AddBox(faces, 1.68f, .58f, -6.8f, .22f, .62f, .3f, buildingCenterX, buildingCenterZ, coat);
+        var (armX, armY, armZ, armWidth, armHeight, armDepth) = pose switch
+        {
+            WorkbenchGuidePose.InvitingLever => (.62f, .43f, -7.08f, .78f, .18f, .22f),
+            WorkbenchGuidePose.ConsideringPrediction => (1.68f, 1.03f, -6.8f, .22f, .38f, .3f),
+            WorkbenchGuidePose.PresentingOutcome => (.58f, .88f, -6.62f, .72f, .18f, .22f),
+            _ => (1.68f, .58f, -6.8f, .22f, .62f, .3f)
+        };
+        AddBox(faces, armX, armY, armZ, armWidth, armHeight, armDepth, buildingCenterX, buildingCenterZ, coat);
 
         // A narrow eye/attention plate is placed on the side the guide is facing.
         var eyeZ = facing > 0 ? -6.31f : -7.02f;

@@ -8,7 +8,7 @@ public sealed class WorkbenchGuideGeometryTests
     [Fact]
     public void Create_ProducesAWorldSpaceGuideBesideTheDemonstrationTable()
     {
-        var geometry = WorkbenchGuideGeometry.Create(4, 10f, 20f, attendingLearner: false);
+        var geometry = WorkbenchGuideGeometry.Create(4, 10f, 20f, WorkbenchGuidePose.Tableau);
 
         Assert.Equal((ulong)4, geometry.Revision);
         Assert.NotEmpty(geometry.Vertices);
@@ -23,8 +23,8 @@ public sealed class WorkbenchGuideGeometryTests
     [Fact]
     public void ArrivalTurnsTheGuideTowardTheLearnerAndChangesItsAttentionMarker()
     {
-        var tableau = WorkbenchGuideGeometry.Create(5, 0f, 0f, attendingLearner: false);
-        var arrival = WorkbenchGuideGeometry.Create(6, 0f, 0f, attendingLearner: true);
+        var tableau = WorkbenchGuideGeometry.Create(5, 0f, 0f, WorkbenchGuidePose.Tableau);
+        var arrival = WorkbenchGuideGeometry.Create(6, 0f, 0f, WorkbenchGuidePose.WelcomingLearner);
 
         Assert.Equal(tableau.Indices.Count, arrival.Indices.Count);
         Assert.Equal(tableau.Vertices.Count, arrival.Vertices.Count);
@@ -34,12 +34,15 @@ public sealed class WorkbenchGuideGeometryTests
     }
 
     [Fact]
-    public void SameAttentionStateProducesDeterministicGeometry()
+    public void GuidePerformanceChangesAcrossTheEpisodeAndRemainsDeterministic()
     {
-        var first = WorkbenchGuideGeometry.Create(7, 3f, -2f, attendingLearner: true);
-        var second = WorkbenchGuideGeometry.Create(7, 3f, -2f, attendingLearner: true);
-
-        Assert.Equal(first.Vertices, second.Vertices);
-        Assert.Equal(first.Indices, second.Indices);
-    }
-}
+        var poses = Enum.GetValues<WorkbenchGuidePose>()
+            .Select((pose, index) => WorkbenchGuideGeometry.Create((ulong)(10 + index), 3f, -2f, pose))
+            .ToArray();
+        Assert.All(poses, geometry => { Assert.NotEmpty(geometry.Vertices); Assert.NotEmpty(geometry.Indices); });
+        Assert.All(poses.Skip(1), geometry => Assert.Equal(poses[0].Indices.Count, geometry.Indices.Count));
+        for (var index = 1; index < poses.Length; index++) Assert.NotEqual(poses[index - 1].Vertices, poses[index].Vertices);
+        var repeat = WorkbenchGuideGeometry.Create(14, 3f, -2f, WorkbenchGuidePose.PresentingOutcome);
+        Assert.Equal(poses[^1].Vertices, repeat.Vertices);
+        Assert.Equal(poses[^1].Indices, repeat.Indices);
+    }}

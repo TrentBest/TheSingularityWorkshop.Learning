@@ -755,7 +755,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _workbenchPropIndexCount = demonstrationProp.Indices.Count;
             _resources.SetGeometry(new VisualizerResourceId(7), demonstrationProp);
             var guideGeometry = WorkbenchGuideGeometry.Create(
-                _workbenchGuideRevision, workbench.X, workbench.Z, _workbenchGuideAttendingLearner);
+                _workbenchGuideRevision, workbench.X, workbench.Z, CurrentWorkbenchGuidePose);
             _workbenchGuideIndexCount = guideGeometry.Indices.Count;
             _resources.SetGeometry(new VisualizerResourceId(8), guideGeometry);
             var controlGeometry = WorkbenchPhysicalControl.Create(
@@ -1309,6 +1309,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         _workbenchDemoEffectApplied = false;
         _workbenchControlEngaged = false;
         _workbenchEpisode.BeginDemonstration();
+        await RefreshWorkbenchGuide();
         await RefreshWorkbenchDemonstrationProp();
     }
 
@@ -1335,6 +1336,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 
         _workbenchControlEngaged = true;
         RecordIntent(new SemanticIntent("Learning.Workbench.Control.Pull"));
+        await RefreshWorkbenchGuide();
         await RefreshWorkbenchPhysicalControl();
         _classroomOpen = true;
         return true;
@@ -1353,8 +1355,11 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         await RenderScene();
     }
 
-    private void RecordWorkbenchPrediction(bool expectsAcceptance) =>
-        _workbenchEpisode.RecordPrediction(expectsAcceptance);
+    private async Task RecordWorkbenchPrediction(bool expectsAcceptance)
+    {
+        if (_workbenchEpisode.RecordPrediction(expectsAcceptance))
+            await RefreshWorkbenchGuide();
+    }
 
     private async Task SubmitWorkbenchRequest()
     {
@@ -1379,11 +1384,13 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 
         _workbenchEpisode.ObserveHostOutcome(new WorkbenchHostOutcome(
             intent.Name, accepted, applied, observedState));
+        await RefreshWorkbenchGuide();
     }
 
     private async Task RetryWorkbenchRequest()
     {
         _workbenchEpisode.Retry();
+        await RefreshWorkbenchGuide();
         if (_workbenchDemoEffectApplied)
         {
             _workbenchDemoEffectApplied = false;
@@ -1403,6 +1410,16 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         _resources.SetGeometry(new VisualizerResourceId(7), geometry);
         await RenderScene();
     }
+
+    private WorkbenchGuidePose CurrentWorkbenchGuidePose =>
+        !_workbenchGuideAttendingLearner ? WorkbenchGuidePose.Tableau : _workbenchEpisode.Stage switch
+        {
+            WorkbenchEpisodeStage.Welcome => WorkbenchGuidePose.WelcomingLearner,
+            WorkbenchEpisodeStage.Hook => WorkbenchGuidePose.InvitingLever,
+            WorkbenchEpisodeStage.Prediction or WorkbenchEpisodeStage.Participation => WorkbenchGuidePose.ConsideringPrediction,
+            WorkbenchEpisodeStage.Reflection or WorkbenchEpisodeStage.Completed => WorkbenchGuidePose.PresentingOutcome,
+            _ => WorkbenchGuidePose.Tableau
+        };
 
     private async Task RefreshWorkbenchGuide()
     {
