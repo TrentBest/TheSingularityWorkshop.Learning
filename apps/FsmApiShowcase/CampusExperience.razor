@@ -930,7 +930,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Left)
                 _workbenchEpisode.Reset();
             _workbenchEpisode.EnterRoom();
+            var resetDemonstrationProp = _workbenchDemoEffectApplied;
             _workbenchDemoEffectApplied = false;
+            if (resetDemonstrationProp)
+                await RefreshWorkbenchDemonstrationProp();
             _classroomOpen = true;
             _stationOpen = false;
             RecordIntent(new SemanticIntent("Learning.Workbench.Episode.Arrive"));
@@ -1207,7 +1210,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private void AcceptPhysicsPathMetadata() =>
         AnswerPhysicsLesson("ModelBoundary", true, "Correct. This is a computed path record, not an audible room response or a combined listener level.");
 
-    private Task OpenClassroom()
+    private async Task OpenClassroom()
     {
         _stationOpen = false;
         if (_workbenchEpisode.Stage is WorkbenchEpisodeStage.Tableau or WorkbenchEpisodeStage.Left)
@@ -1215,11 +1218,13 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Left)
                 _workbenchEpisode.Reset();
             _workbenchEpisode.EnterRoom();
+            var resetDemonstrationProp = _workbenchDemoEffectApplied;
             _workbenchDemoEffectApplied = false;
+            if (resetDemonstrationProp)
+                await RefreshWorkbenchDemonstrationProp();
         }
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
-        return Task.CompletedTask;
     }
     private Task CloseClassroom()
     {
