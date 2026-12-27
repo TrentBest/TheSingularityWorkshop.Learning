@@ -280,6 +280,39 @@
                 <h2 id="classroom-title">Meaning before motion.</h2>
                 <p class="guide-line"><strong>ORA · learning guide (scripted)</strong><br />“Before an action can change a world, make its meaning clear. Then carry that meaning to the host that owns the decision.”</p>
                 <p>Three short knowledge checks prepare you for the live exercise. Choose the answer that best preserves the boundary between input, meaning, and authority. This orientation does not invoke the FSM_UserIO runtime pipeline.</p>
+                <section class="episode-card" aria-live="polite">
+                    <div class="episode-kicker">LIVE CLASSROOM EPISODE · LEARNING HOST</div>
+                    <h3>From input to effect</h3>
+                    <p class="episode-teacher">@_workbenchEpisode.TeacherLine</p>
+                    @if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Welcome)
+                    {
+                        <button class="episode-action" @onclick="BeginWorkbenchDemonstration">Watch the demonstration</button>
+                    }
+                    else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Hook)
+                    {
+                        <p class="episode-prompt">Before sending the request, predict what the Learning host will do with a valid semantic intent.</p>
+                        <div class="episode-actions">
+                            <button class="episode-choice" @onclick="() => RecordWorkbenchPrediction(true)">The host may accept it</button>
+                            <button class="episode-choice" @onclick="() => RecordWorkbenchPrediction(false)">The host must reject it</button>
+                        </div>
+                    }
+                    else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Participation)
+                    {
+                        <p class="episode-prompt">Your prediction: the host @(_workbenchEpisode.PredictedAcceptance == true ? "may accept" : "must reject") the request. Send it and inspect the resulting state.</p>
+                        <button class="episode-action" @onclick="SubmitWorkbenchRequest">Send semantic request</button>
+                    }
+                    else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Reflection)
+                    {
+                        <p class="episode-result">Observed result: @_workbenchEpisode.Outcome?.ObservedState</p>
+                        <button class="episode-action" @onclick="RetryWorkbenchRequest">Revise and try again</button>
+                    }
+                    else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Completed)
+                    {
+                        <p class="episode-result">Observed result: @_workbenchEpisode.Outcome?.ObservedState</p>
+                        <p class="episode-evidence">✓ Completion is based on the Learning host accepting the request and applying the demonstration state change.</p>
+                    }
+                    <small class="episode-footnote">This is a deterministic Learning-owned teaching demonstration. It does not invoke FSM_UserIO runtime execution or claim an FSM_API state transition.</small>
+                </section>
                 <div class="lesson-checkpoints">
                     <article class="lesson-question">
                         <div class="lesson-question-head"><span>01 / MEANING</span><b>Name the intent</b></div>
@@ -351,7 +384,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
 .nearby{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:13px;background:#10191ddd;border:1px solid #f1d48a70;box-shadow:0 7px 35px #0008;min-width:270px}.nearby-key{font-weight:900;color:#1d251d;background:#f0cf77;border-radius:7px;padding:8px 11px}.nearby b,.nearby small{display:block}.nearby b{font-size:.83rem}.nearby small{font-size:.68rem;color:#b8c3b5;margin-top:2px}
 .arrival-panel{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-44%);width:min(540px,calc(100% - 34px));padding:30px 32px 24px;border:1px solid #d8e3d344;border-radius:22px;background:linear-gradient(145deg,#17262de8,#0c151bea);box-shadow:0 25px 100px #000b;backdrop-filter:blur(16px);text-align:center}.arrival-eyebrow,.door-kicker,.map-kicker{font-size:.65rem;letter-spacing:.17em;font-weight:900;color:#a7e2a9}.arrival-panel h1{font-size:clamp(2.8rem,8vw,5.2rem);line-height:.9;letter-spacing:-.07em;margin:.28em 0}.arrival-panel p{color:#c2ccc0;max-width:42ch;margin:13px auto 20px;font-size:1rem}.enter-button,.enroll-button,.lab-button{width:100%;border:0;border-radius:999px;background:#a4e5a9;color:#15251b;padding:13px 17px;font-weight:900;cursor:pointer}.enter-button span,.enroll-button span{float:right}.enter-button:hover,.enroll-button:hover{background:#c8f4be}.arrival-note{margin-top:15px;color:#98a99c;font-size:.57rem;letter-spacing:.12em}
 .map-overlay,.course-overlay{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#050a0cbb;backdrop-filter:blur(7px)}.map-card,.course-door{position:relative;width:min(650px,100%);max-height:90vh;overflow:auto;border:1px solid #83938d58;border-radius:22px;background:linear-gradient(145deg,#213137,#121d22);padding:24px;box-shadow:0 25px 90px #000a}.map-card h2,.course-door h2{font-size:clamp(1.7rem,5vw,2.8rem);letter-spacing:-.055em;line-height:1;margin:.4em 0}.map-card img{width:100%;max-height:43vh;object-fit:contain;background:#172a28;border-radius:14px}.map-card p,.course-door p{color:#bdc8bc;font-size:.88rem}.map-courses{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}.map-courses button{padding:9px 11px;background:#18262a;color:#eaf0e6;border:1px solid #ffffff23;border-radius:10px;text-align:left;cursor:pointer;font-size:.77rem}.map-courses button span{float:right;color:#b6e7a7}.close-map,.close-door{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#d4dfd1;font-size:1.7rem;cursor:pointer}.course-door{width:min(470px,100%);padding:27px}.door-kicker{color:#f0ce78}.door-icon{font-size:2.4rem;margin-top:14px}.course-goal{padding:12px 14px;background:#0d181dbb;border-left:3px solid #f0ce78;border-radius:0 10px 10px 0;margin:16px 0}.course-goal span,.course-goal strong{display:block}.course-goal span{font-size:.59rem;letter-spacing:.13em;color:#b9c6b7}.course-goal strong{font-size:.9rem;margin-top:4px}.course-readiness{margin:12px 0;padding:11px 13px;border:1px solid #ffffff24;border-radius:11px;background:#0d181d88}.course-readiness span{display:block;color:#f0cf78;font-size:.59rem;font-weight:900;letter-spacing:.12em}.course-readiness p{margin:5px 0 0;color:#c0ccc1;font-size:.74rem;line-height:1.5}.enroll-button{background:#f0cf78}.enroll-button:hover{background:#ffe39c}.source-link{display:block;margin-top:13px;text-align:center;color:#b9e4bd;font-size:.75rem}.lab-button{margin-top:11px;background:#182a34;color:#e5f1e7;border:1px solid #81988d66}.session-note{display:block;text-align:center;color:#899990;font-size:.63rem;margin-top:12px}.enrolled-note{padding:12px;color:#b4efb6;background:#1b3b2a;border:1px solid #6aca8255;border-radius:11px;font-weight:850;text-align:center}.campus-toast{position:absolute;z-index:8;left:50%;top:84px;transform:translateX(-50%);padding:9px 14px;border:1px solid #cad7bd55;border-radius:999px;background:#10191de8;color:#f5eac8;font-weight:800;font-size:.77rem;white-space:nowrap}
-.classroom-overlay{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#050a0cce;backdrop-filter:blur(9px)}.classroom-card{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;padding:28px;border:1px solid #e5d49a55;border-radius:22px;background:radial-gradient(ellipse at 15% 0%,#354b45,#17252a 62%,#10191d);box-shadow:0 28px 100px #000c}.classroom-kicker{color:#f0cf78;font-size:.62rem;letter-spacing:.16em;font-weight:900}.classroom-card h2{font-size:clamp(2rem,6vw,3.2rem);line-height:1;letter-spacing:-.06em;margin:.45em 0}.classroom-card>p{color:#c1cec2;font-size:.85rem;max-width:66ch}.guide-line{padding:14px 16px;border-left:3px solid #a4e5a9;background:#0d181dcc;border-radius:0 12px 12px 0;font-size:.9rem!important;color:#e7eddf!important}.guide-line strong{color:#a9e5ae;font-size:.68rem;letter-spacing:.1em}.lesson-checkpoints{display:grid;gap:10px;margin:18px 0}.lesson-question{padding:13px 14px;border:1px solid #ffffff25;border-radius:13px;background:#102027}.lesson-question-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.lesson-question-head span{color:#f0cf78;font:800 .62rem ui-monospace,monospace;letter-spacing:.1em}.lesson-question-head b{font-size:.8rem}.lesson-question>p{margin:9px 0;color:#d4dfd4;font-size:.78rem}.lesson-choice{display:block;width:100%;margin-top:7px;padding:9px 11px;border:1px solid #ffffff25;border-radius:9px;background:#192d34;color:#e9efe6;text-align:left;font:inherit;font-size:.72rem;cursor:pointer}.lesson-choice:hover{border-color:#a4e5a9aa;background:#203a3d}.lesson-choice code{color:#f0cf78}.lesson-complete{color:#a4e5a9!important;font-weight:850}.lesson-feedback{padding:10px 12px;border-left:3px solid #f0cf78;background:#0d181dcc;border-radius:0 9px 9px 0;font-size:.72rem!important}.lesson-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c4d0c4;font-size:.7rem;font-weight:800}.lesson-progress>div{width:42%;height:6px;border-radius:9px;background:#ffffff20;overflow:hidden}.lesson-progress i{display:block;height:100%;background:#a4e5a9;transition:width .2s}.lesson-launch{width:100%;margin-top:15px;padding:13px 16px;border:0;border-radius:999px;background:#f0cf78;color:#1b241c;font-weight:900;cursor:pointer}.lesson-launch:disabled{opacity:.38;cursor:not-allowed}.lesson-launch span{float:right}.lesson-footnote{display:block;margin-top:12px;color:#93a39a;font-size:.65rem;line-height:1.5}
+.classroom-overlay{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:#050a0cce;backdrop-filter:blur(9px)}.classroom-card{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;padding:28px;border:1px solid #e5d49a55;border-radius:22px;background:radial-gradient(ellipse at 15% 0%,#354b45,#17252a 62%,#10191d);box-shadow:0 28px 100px #000c}.classroom-kicker{color:#f0cf78;font-size:.62rem;letter-spacing:.16em;font-weight:900}.classroom-card h2{font-size:clamp(2rem,6vw,3.2rem);line-height:1;letter-spacing:-.06em;margin:.45em 0}.classroom-card>p{color:#c1cec2;font-size:.85rem;max-width:66ch}.guide-line{padding:14px 16px;border-left:3px solid #a4e5a9;background:#0d181dcc;border-radius:0 12px 12px 0;font-size:.9rem!important;color:#e7eddf!important}.guide-line strong{color:#a9e5ae;font-size:.68rem;letter-spacing:.1em}.episode-card{margin:18px 0;padding:18px;border:1px solid #a4e5a955;border-radius:15px;background:linear-gradient(135deg,#142d30,#101e24)}.episode-kicker{color:#a4e5a9;font-size:.68rem;font-weight:900;letter-spacing:.13em}.episode-card h3{font-size:1.35rem;line-height:1.15;margin:7px 0}.episode-teacher{font-size:.95rem!important;line-height:1.55;color:#f0ead7!important}.episode-prompt,.episode-result{font-size:.9rem!important;line-height:1.5;color:#d7e2d6!important}.episode-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.episode-action,.episode-choice{width:100%;padding:12px 14px;border:1px solid #a4e5a977;border-radius:10px;background:#213b3d;color:#f4f4e8;font:inherit;font-size:.88rem;font-weight:800;text-align:left;cursor:pointer}.episode-action{background:#a4e5a9;color:#15251b;text-align:center}.episode-choice:hover,.episode-action:hover{filter:brightness(1.12)}.episode-evidence{font-size:.88rem!important;color:#a4e5a9!important}.episode-footnote{display:block;margin-top:12px;color:#a9b8ae;font-size:.76rem;line-height:1.5}.lesson-checkpoints{display:grid;gap:10px;margin:18px 0}.lesson-question{padding:13px 14px;border:1px solid #ffffff25;border-radius:13px;background:#102027}.lesson-question-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.lesson-question-head span{color:#f0cf78;font:800 .62rem ui-monospace,monospace;letter-spacing:.1em}.lesson-question-head b{font-size:.8rem}.lesson-question>p{margin:9px 0;color:#d4dfd4;font-size:.78rem}.lesson-choice{display:block;width:100%;margin-top:7px;padding:9px 11px;border:1px solid #ffffff25;border-radius:9px;background:#192d34;color:#e9efe6;text-align:left;font:inherit;font-size:.72rem;cursor:pointer}.lesson-choice:hover{border-color:#a4e5a9aa;background:#203a3d}.lesson-choice code{color:#f0cf78}.lesson-complete{color:#a4e5a9!important;font-weight:850}.lesson-feedback{padding:10px 12px;border-left:3px solid #f0cf78;background:#0d181dcc;border-radius:0 9px 9px 0;font-size:.72rem!important}.lesson-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c4d0c4;font-size:.7rem;font-weight:800}.lesson-progress>div{width:42%;height:6px;border-radius:9px;background:#ffffff20;overflow:hidden}.lesson-progress i{display:block;height:100%;background:#a4e5a9;transition:width .2s}.lesson-launch{width:100%;margin-top:15px;padding:13px 16px;border:0;border-radius:999px;background:#f0cf78;color:#1b241c;font-weight:900;cursor:pointer}.lesson-launch:disabled{opacity:.38;cursor:not-allowed}.lesson-launch span{float:right}.lesson-footnote{display:block;margin-top:12px;color:#93a39a;font-size:.65rem;line-height:1.5}
 
 @@media(max-width:640px){.touch-controls{display:flex;position:absolute;right:12px;bottom:60px;z-index:3;flex-direction:column;align-items:center;gap:5px}.touch-controls div{display:flex;gap:5px}.touch-controls button{width:42px;height:42px;border:1px solid #d3e1c777;border-radius:12px;background:#101b20c9;color:#fff1bb;font:900 1.1rem system-ui;touch-action:none}.hud-top{padding:12px;grid-template-columns:1fr auto}.school-mark{display:none}.walk-readout{top:63px;left:13px;font-size:.58rem}.exit{font-size:.68rem}.world-clock{font-size:.7rem}.controls-hint{bottom:14px;font-size:.52rem;gap:4px}.nearby{bottom:54px;min-width:0;width:min(300px,calc(100% - 25px))}.arrival-panel{padding:25px 20px 20px}.map-card,.course-door{padding:19px}.map-courses{grid-template-columns:1fr 1fr}.campus-toast{top:64px;font-size:.67rem}}
 @@media(prefers-reduced-motion:reduce){.campus-world *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
@@ -386,6 +419,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _started;
     private bool _mapOpen;
     private bool _classroomOpen;
+    private bool _wasInsideWorkbench;
+    private bool _workbenchDemoEffectApplied;
+    private readonly WorkbenchEpisode _workbenchEpisode = new();
     private bool _stationOpen;
     private string _activeStation = "";
     private bool _physicsLabOpen;
@@ -874,6 +910,19 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 x, z, item.Id, item.X, item.Z, item.Width, item.Depth)));
         _playerX = resolvedPosition.X;
         _playerZ = resolvedPosition.Y;
+        var insideWorkbench = IsInsideWorkbench();
+        if (insideWorkbench && !_wasInsideWorkbench &&
+            (_workbenchEpisode.Stage is WorkbenchEpisodeStage.Tableau or WorkbenchEpisodeStage.Left))
+        {
+            if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Left)
+                _workbenchEpisode.Reset();
+            _workbenchEpisode.EnterRoom();
+            _workbenchDemoEffectApplied = false;
+            _classroomOpen = true;
+            _stationOpen = false;
+            RecordIntent(new SemanticIntent("Learning.Workbench.Episode.Arrive"));
+        }
+        _wasInsideWorkbench = insideWorkbench;
         var now = DateTime.UtcNow;
         if (now >= _nextAmbient)
         {
@@ -1017,6 +1066,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
 
     private bool AcceptIntent(SemanticIntent intent) =>
+        string.Equals(intent.Name, "Learning.Workbench.Demo.Apply", StringComparison.Ordinal) ||
         intent.Name.StartsWith("Campus.", StringComparison.Ordinal) ||
         (intent.Name.StartsWith("Course.Enroll.", StringComparison.Ordinal) &&
          new[] { "fsm-userio", "visualize", "composition", "physics", "education", "debug" }.Contains(intent.Name["Course.Enroll.".Length..], StringComparer.Ordinal));
@@ -1147,15 +1197,59 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private Task OpenClassroom()
     {
         _stationOpen = false;
+        if (_workbenchEpisode.Stage is WorkbenchEpisodeStage.Tableau or WorkbenchEpisodeStage.Left)
+        {
+            if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Left)
+                _workbenchEpisode.Reset();
+            _workbenchEpisode.EnterRoom();
+            _workbenchDemoEffectApplied = false;
+        }
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
         return Task.CompletedTask;
     }
     private Task CloseClassroom()
     {
+        _workbenchEpisode.LeaveRoom();
         _classroomOpen = false;
+        _wasInsideWorkbench = IsInsideWorkbench();
         return Task.CompletedTask;
     }
+
+    private void BeginWorkbenchDemonstration()
+    {
+        _workbenchDemoEffectApplied = false;
+        _workbenchEpisode.BeginDemonstration();
+    }
+
+    private void RecordWorkbenchPrediction(bool expectsAcceptance) =>
+        _workbenchEpisode.RecordPrediction(expectsAcceptance);
+
+    private void SubmitWorkbenchRequest()
+    {
+        if (_workbenchEpisode.Stage != WorkbenchEpisodeStage.Participation)
+            return;
+
+        var intent = new SemanticIntent("Learning.Workbench.Demo.Apply");
+        var accepted = AcceptIntent(intent);
+        var applied = accepted && !_workbenchDemoEffectApplied;
+        if (applied)
+        {
+            _workbenchDemoEffectApplied = true;
+            RecordIntent(intent);
+        }
+
+        var observedState = applied
+            ? "The Learning host accepted Learning.Workbench.Demo.Apply and changed the demonstration state to ACTIVE."
+            : accepted
+                ? "The host accepted the request, but the demonstration was already ACTIVE; no new state change was applied."
+                : "The Learning host rejected the semantic request; the demonstration state remains INACTIVE.";
+
+        _workbenchEpisode.ObserveHostOutcome(new WorkbenchHostOutcome(
+            intent.Name, accepted, applied, observedState));
+    }
+
+    private void RetryWorkbenchRequest() => _workbenchEpisode.Retry();
     private int LessonProgress => _lessonActions.Count * 100 / 3;
     private void AnswerLesson(string action, bool correct, string feedback)
     {
