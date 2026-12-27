@@ -424,6 +424,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private readonly WorkbenchEpisode _workbenchEpisode = new();
     private ulong _workbenchPropRevision = 1;
     private int _workbenchPropIndexCount;
+    private bool _workbenchGuideAttendingLearner;
+    private ulong _workbenchGuideRevision = 1;
+    private int _workbenchGuideIndexCount;
     private bool _stationOpen;
     private string _activeStation = "";
     private bool _physicsLabOpen;
@@ -743,6 +746,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 _workbenchPropRevision, workbench.X, workbench.Z, _workbenchDemoEffectApplied);
             _workbenchPropIndexCount = demonstrationProp.Indices.Count;
             _resources.SetGeometry(new VisualizerResourceId(7), demonstrationProp);
+            var guideGeometry = WorkbenchGuideGeometry.Create(
+                _workbenchGuideRevision, workbench.X, workbench.Z, _workbenchGuideAttendingLearner);
+            _workbenchGuideIndexCount = guideGeometry.Indices.Count;
+            _resources.SetGeometry(new VisualizerResourceId(8), guideGeometry);
         }
 
         _resources.SetMaterial(new VisualizerResourceId(2), new VisualizerMaterial(1, Vector4.One));
@@ -841,6 +848,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             new(new VisualizerResourceId(5), materialId, Matrix4x4.Identity, _visitorIndexCount, 0, 0,
                 VisualizerRepresentation.Near, new VisualizerResourceId(6), _visitorInstances.Count),
             new(new VisualizerResourceId(7), materialId, Matrix4x4.Identity, _workbenchPropIndexCount, 0, 0,
+                VisualizerRepresentation.Near),
+            new(new VisualizerResourceId(8), materialId, Matrix4x4.Identity, _workbenchGuideIndexCount, 0, 0,
                 VisualizerRepresentation.Near)
         };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
@@ -930,6 +939,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Left)
                 _workbenchEpisode.Reset();
             _workbenchEpisode.EnterRoom();
+            _workbenchGuideAttendingLearner = true;
+            await RefreshWorkbenchGuide();
             var resetDemonstrationProp = _workbenchDemoEffectApplied;
             _workbenchDemoEffectApplied = false;
             if (resetDemonstrationProp)
@@ -937,6 +948,13 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _classroomOpen = true;
             _stationOpen = false;
             RecordIntent(new SemanticIntent("Learning.Workbench.Episode.Arrive"));
+        }
+        if (!insideWorkbench && _wasInsideWorkbench && _workbenchGuideAttendingLearner)
+        {
+            _workbenchGuideAttendingLearner = false;
+            if (_workbenchEpisode.Stage != WorkbenchEpisodeStage.Left)
+                _workbenchEpisode.LeaveRoom();
+            await RefreshWorkbenchGuide();
         }
         _wasInsideWorkbench = insideWorkbench;
         var now = DateTime.UtcNow;
@@ -1223,15 +1241,24 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             if (resetDemonstrationProp)
                 await RefreshWorkbenchDemonstrationProp();
         }
+        if (!_workbenchGuideAttendingLearner)
+        {
+            _workbenchGuideAttendingLearner = true;
+            await RefreshWorkbenchGuide();
+        }
         _classroomOpen = true;
         RecordIntent(new SemanticIntent("Course.Lesson.Open.fsm-userio"));
     }
-    private Task CloseClassroom()
+    private async Task CloseClassroom()
     {
         _workbenchEpisode.LeaveRoom();
         _classroomOpen = false;
         _wasInsideWorkbench = IsInsideWorkbench();
-        return Task.CompletedTask;
+        if (!_wasInsideWorkbench && _workbenchGuideAttendingLearner)
+        {
+            _workbenchGuideAttendingLearner = false;
+            await RefreshWorkbenchGuide();
+        }
     }
 
     private async Task BeginWorkbenchDemonstration()
@@ -1289,6 +1316,19 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _workbenchPropRevision, workbench.X, workbench.Z, _workbenchDemoEffectApplied);
         _workbenchPropIndexCount = geometry.Indices.Count;
         _resources.SetGeometry(new VisualizerResourceId(7), geometry);
+        await RenderScene();
+    }
+
+    private async Task RefreshWorkbenchGuide()
+    {
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null || _visualizer is null) return;
+
+        _workbenchGuideRevision++;
+        var geometry = WorkbenchGuideGeometry.Create(
+            _workbenchGuideRevision, workbench.X, workbench.Z, _workbenchGuideAttendingLearner);
+        _workbenchGuideIndexCount = geometry.Indices.Count;
+        _resources.SetGeometry(new VisualizerResourceId(8), geometry);
         await RenderScene();
     }
     private int LessonProgress => _lessonActions.Count * 100 / 3;
