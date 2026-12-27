@@ -64,10 +64,26 @@ Every visible moment must be classified as implemented, verified, illustrative, 
 4. **Evidence:** tests cover scene-state transitions, event/intent recording, lesson outcome derivation, and escape/focus behavior. Browser/device visual acceptance is separately observed.
 5. **StoryBuilder:** the episode premise, character status, canon boundaries, and destination handoff are coordinated before any recurring named instructor or institutional lore is presented as shared canon.
 
+## FSM Workbench episode: first reactive slice
+
+**Status:** implemented on `development`; CI and browser/device acceptance are tracked separately.
+
+Crossing the FSM Workbench threshold now opens the classroom episode without teleporting the player or replacing the campus scene. The episode is represented by the testable `WorkbenchEpisode` C# model rather than additional presentation booleans. Its deterministic sequence is:
+
+1. **Tableau / welcome:** the episode begins in a repeatable pre-arrival state; doorway entry records arrival and the guide acknowledges the learner.
+2. **Hook:** the guide frames the distinction between a physical input and a semantic request.
+3. **Participation:** the learner predicts the host decision, then submits `Learning.Workbench.Demo.Apply`.
+4. **Host decision and effect:** Learning's own `AcceptIntent` policy validates the request and the Learning component applies a local demonstration-state change.
+5. **Reflection / completion:** the guide's response is derived from the returned host outcome. Completion requires both acceptance and an observed applied state; a rejected or unapplied outcome remains incomplete and can be retried.
+
+The episode tests cover arrival, out-of-order events, prediction, accepted and rejected outcomes, invalid evidence, retry, leave/re-entry, and reset. The existing three-question orientation and the live FSM_API Behavior Lab handoff remain separate.
+
+**Capability boundary:** this first slice makes the guide reactive through deterministic classroom dialogue and a visible outcome report. It does not add a world-space animated teacher, does not use an LLM, does not invoke the FSM_UserIO runtime pipeline, and does not claim that the local Learning demonstration is an FSM_API transition or engineering evidence. The guide has no access to a learner display name, so it uses a neutral greeting.
+
 ## Next work
 
-- Replace the current static SVG-only opening metaphor with a sequence of authored campus events and true world-space camera compositions.
-- Add an explicit campus episode/event model rather than growing ad hoc booleans in the Razor component.
-- Make the Workbench instructor a scene actor with a deterministic, testable greeting/demo/response lifecycle.
-- Turn the first Workbench lesson into an observable interaction, then extend the same pattern to Physics and Visualize.
+- Give the demonstration a clearly visible in-world prop/state change while preserving the current host-owned evidence path.
+- Replace the remaining static knowledge-check sequence with participation and reflection grounded in actual Behavior Lab evidence where that integration is verified.
+- Add a world-space teacher performance only after scene actor ownership and browser/device behavior can be tested.
+- Replace the opening's CSS crop sequence with authored world-space camera compositions.
 - Add a small catalog of classroom episodes whose subject facts and evidence link to their owning repositories.
