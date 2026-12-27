@@ -72,11 +72,12 @@ Crossing the FSM Workbench threshold now opens the classroom episode without tel
 
 1. **Tableau / welcome:** the episode begins in a repeatable pre-arrival state; doorway entry records arrival and the guide acknowledges the learner.
 2. **Hook:** the guide frames the distinction between a physical input and a semantic request.
-3. **Participation:** the learner predicts the host decision, then submits `Learning.Workbench.Demo.Apply`.
-4. **Host decision and effect:** Learning's own `AcceptIntent` policy validates the request and the Learning component applies a local demonstration-state change.
-5. **Reflection / completion:** the guide's response is derived from the returned host outcome. Completion requires both acceptance and an observed applied state; a rejected or unapplied outcome remains incomplete and can be retried.
+3. **Physical input and prediction:** the learner closes the panel, approaches the physical lever, presses E within range, and then predicts the host decision.
+4. **Participation:** the learner submits `Learning.Workbench.Demo.Apply`.
+5. **Host decision and effect:** Learning's own `AcceptIntent` policy validates the request and the Learning component applies a local demonstration-state change.
+6. **Reflection / completion:** the guide's response is derived from the returned host outcome. Completion requires both acceptance and an observed applied state; a rejected or unapplied outcome remains incomplete and can be retried.
 
-The episode tests cover arrival, out-of-order events, prediction, accepted and rejected outcomes, invalid evidence, retry, leave/re-entry, and reset. The existing three-question orientation and the live FSM_API Behavior Lab handoff remain separate.
+The guide's world-space pose is derived from the episode stage and rebuilt as revisioned Visualize geometry: tableau, welcome, lever invitation, prediction, and observed-outcome presentation. The authored arm and attention-marker changes are deterministic presentation, not autonomous animation or an AI actor. The episode tests cover arrival, out-of-order events, prediction, accepted and rejected outcomes, invalid evidence, retry, leave/re-entry, and reset. The existing three-question orientation and the live FSM_API Behavior Lab handoff remain separate.
 
 **Visible scene result:** the central classroom instrument is now a separate Visualize geometry resource. It begins as a low amber indicator on the demonstration table; after the Learning host accepts and applies the request, the instrument rises and changes to green. Reset/retry returns it to the inactive form. The prop is rebuilt with a monotonically increasing resource revision and submitted in the same WebGPU frame as the campus scene. This is a Learning-owned presentation of the local demo state, not a world-space teacher animation or an FSM_API/FSM_UserIO runtime action.
 

@@ -41,7 +41,9 @@ public sealed class WorkbenchGuideGeometryTests
             .ToArray();
         Assert.All(poses, geometry => { Assert.NotEmpty(geometry.Vertices); Assert.NotEmpty(geometry.Indices); });
         Assert.All(poses.Skip(1), geometry => Assert.Equal(poses[0].Indices.Count, geometry.Indices.Count));
-        for (var index = 1; index < poses.Length; index++) Assert.NotEqual(poses[index - 1].Vertices, poses[index].Vertices);
+        Assert.NotEqual(poses[0].Vertices[216].Position, poses[1].Vertices[216].Position);
+        for (var index = 2; index < poses.Length; index++)
+            Assert.NotEqual(poses[index - 1].Vertices[180].Position, poses[index].Vertices[180].Position);
         var repeat = WorkbenchGuideGeometry.Create(14, 3f, -2f, WorkbenchGuidePose.PresentingOutcome);
         Assert.Equal(poses[^1].Vertices, repeat.Vertices);
         Assert.Equal(poses[^1].Indices, repeat.Indices);
