@@ -28,7 +28,7 @@ public sealed class WorkbenchDemonstrationPropTests
 
         Assert.NotEqual(inactive.Revision, active.Revision);
         Assert.Equal(inactive.Indices.Count, active.Indices.Count);
-        Assert.NotEqual(inactive.Vertices[0].Color, active.Vertices[0].Color);
+        Assert.NotEqual(inactive.Vertices[36].Color, active.Vertices[36].Color);
         Assert.NotEqual(
             inactive.Vertices.Max(vertex => vertex.Position.Y),
             active.Vertices.Max(vertex => vertex.Position.Y));
