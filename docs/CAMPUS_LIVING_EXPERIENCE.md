@@ -84,8 +84,7 @@ The episode tests cover arrival, out-of-order events, prediction, accepted and r
 
 ## Next work
 
-- Give the demonstration a clearly visible in-world prop/state change while preserving the current host-owned evidence path.
 - Replace the remaining static knowledge-check sequence with participation and reflection grounded in actual Behavior Lab evidence where that integration is verified.
-- Add a world-space teacher performance only after scene actor ownership and browser/device behavior can be tested.
+- Replace the guide's discrete attention pose with a richer authored performance only after actor ownership and browser/device behavior can be tested.
 - Replace the opening's CSS crop sequence with authored world-space camera compositions.
 - Add a small catalog of classroom episodes whose subject facts and evidence link to their owning repositories.
