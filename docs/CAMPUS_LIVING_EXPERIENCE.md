@@ -78,7 +78,9 @@ Crossing the FSM Workbench threshold now opens the classroom episode without tel
 
 The episode tests cover arrival, out-of-order events, prediction, accepted and rejected outcomes, invalid evidence, retry, leave/re-entry, and reset. The existing three-question orientation and the live FSM_API Behavior Lab handoff remain separate.
 
-**Capability boundary:** this first slice makes the guide reactive through deterministic classroom dialogue and a visible outcome report. It does not add a world-space animated teacher, does not use an LLM, does not invoke the FSM_UserIO runtime pipeline, and does not claim that the local Learning demonstration is an FSM_API transition or engineering evidence. The guide has no access to a learner display name, so it uses a neutral greeting.
+**Visible scene result:** the central classroom instrument is now a separate Visualize geometry resource. It begins as a low amber indicator on the demonstration table; after the Learning host accepts and applies the request, the instrument rises and changes to green. Reset/retry returns it to the inactive form. The prop is rebuilt with a monotonically increasing resource revision and submitted in the same WebGPU frame as the campus scene. This is a Learning-owned presentation of the local demo state, not a world-space teacher animation or an FSM_API/FSM_UserIO runtime action.
+
+**Capability boundary:** the guide remains deterministic and does not use an LLM, does not invoke the FSM_UserIO runtime pipeline, and does not claim that the local Learning demonstration is an FSM_API transition or engineering evidence. The guide has no access to a learner display name, so it uses a neutral greeting.
 
 ## Next work
 

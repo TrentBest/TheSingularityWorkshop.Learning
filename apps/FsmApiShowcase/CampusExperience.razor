@@ -422,6 +422,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _wasInsideWorkbench;
     private bool _workbenchDemoEffectApplied;
     private readonly WorkbenchEpisode _workbenchEpisode = new();
+    private ulong _workbenchPropRevision = 1;
+    private int _workbenchPropIndexCount;
     private bool _stationOpen;
     private string _activeStation = "";
     private bool _physicsLabOpen;
@@ -734,6 +736,15 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         _resources.SetGeometry(new VisualizerResourceId(5), visitorGeometry);
         UpdateVisitorInstances();
 
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is not null)
+        {
+            var demonstrationProp = WorkbenchDemonstrationProp.Create(
+                _workbenchPropRevision, workbench.X, workbench.Z, _workbenchDemoEffectApplied);
+            _workbenchPropIndexCount = demonstrationProp.Indices.Count;
+            _resources.SetGeometry(new VisualizerResourceId(7), demonstrationProp);
+        }
+
         _resources.SetMaterial(new VisualizerResourceId(2), new VisualizerMaterial(1, Vector4.One));
     }
 
@@ -828,7 +839,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             new(new VisualizerResourceId(3), materialId, Matrix4x4.Identity, _treeIndexCount, 0, 0,
                 VisualizerRepresentation.Near, new VisualizerResourceId(4), _treeInstances.Count),
             new(new VisualizerResourceId(5), materialId, Matrix4x4.Identity, _visitorIndexCount, 0, 0,
-                VisualizerRepresentation.Near, new VisualizerResourceId(6), _visitorInstances.Count)
+                VisualizerRepresentation.Near, new VisualizerResourceId(6), _visitorInstances.Count),
+            new(new VisualizerResourceId(7), materialId, Matrix4x4.Identity, _workbenchPropIndexCount, 0, 0,
+                VisualizerRepresentation.Near)
         };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
         await _visualizer!.RenderAsync(frame);
@@ -1216,16 +1229,17 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         return Task.CompletedTask;
     }
 
-    private void BeginWorkbenchDemonstration()
+    private async Task BeginWorkbenchDemonstration()
     {
         _workbenchDemoEffectApplied = false;
         _workbenchEpisode.BeginDemonstration();
+        await RefreshWorkbenchDemonstrationProp();
     }
 
     private void RecordWorkbenchPrediction(bool expectsAcceptance) =>
         _workbenchEpisode.RecordPrediction(expectsAcceptance);
 
-    private void SubmitWorkbenchRequest()
+    private async Task SubmitWorkbenchRequest()
     {
         if (_workbenchEpisode.Stage != WorkbenchEpisodeStage.Participation)
             return;
@@ -1237,6 +1251,7 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         {
             _workbenchDemoEffectApplied = true;
             RecordIntent(intent);
+            await RefreshWorkbenchDemonstrationProp();
         }
 
         var observedState = applied
@@ -1249,7 +1264,28 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             intent.Name, accepted, applied, observedState));
     }
 
-    private void RetryWorkbenchRequest() => _workbenchEpisode.Retry();
+    private async Task RetryWorkbenchRequest()
+    {
+        _workbenchEpisode.Retry();
+        if (_workbenchDemoEffectApplied)
+        {
+            _workbenchDemoEffectApplied = false;
+            await RefreshWorkbenchDemonstrationProp();
+        }
+    }
+
+    private async Task RefreshWorkbenchDemonstrationProp()
+    {
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null || _visualizer is null) return;
+
+        _workbenchPropRevision++;
+        var geometry = WorkbenchDemonstrationProp.Create(
+            _workbenchPropRevision, workbench.X, workbench.Z, _workbenchDemoEffectApplied);
+        _workbenchPropIndexCount = geometry.Indices.Count;
+        _resources.SetGeometry(new VisualizerResourceId(7), geometry);
+        await RenderScene();
+    }
     private int LessonProgress => _lessonActions.Count * 100 / 3;
     private void AnswerLesson(string action, bool correct, string feedback)
     {
