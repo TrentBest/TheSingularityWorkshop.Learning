@@ -8,7 +8,7 @@ public enum WorkbenchGuidePose { Tableau, WelcomingLearner, InvitingLever, Consi
 
 /// <summary>
 /// Builds the scripted Workbench guide as separate scene geometry.
-/// Its facing direction is a presentation cue, not an autonomous agent or runtime actor.
+/// Its authored pose is a presentation cue, not an autonomous agent or runtime actor.
 /// </summary>
 public static class WorkbenchGuideGeometry
 {

@@ -45,4 +45,5 @@ public sealed class WorkbenchGuideGeometryTests
         var repeat = WorkbenchGuideGeometry.Create(14, 3f, -2f, WorkbenchGuidePose.PresentingOutcome);
         Assert.Equal(poses[^1].Vertices, repeat.Vertices);
         Assert.Equal(poses[^1].Indices, repeat.Indices);
-    }}
+    }
+}
