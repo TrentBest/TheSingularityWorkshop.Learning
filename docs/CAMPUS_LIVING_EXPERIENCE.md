@@ -40,10 +40,10 @@ The next classroom increment should be authored as a small, explicit scene state
 - **Before arrival:** a repeatable classroom tableau is already underway: teacher at the demonstration, learners/props in defined positions, and a visible subject-specific event.
 - **Arrival:** when the player crosses the threshold, the teacher acknowledges them. Use a supplied learner display name only when one is actually available and appropriate; otherwise use a natural neutral greeting. Do not fabricate an identity.
 - **Hook:** the teacher explains the question through a visible demonstration and concise dialogue. Dialogue supports the scene; it is not a renamed static explanation panel.
-- **Participation:** the learner can approach a prop, select or manipulate a meaningful control, make a prediction, and observe the domain-owned result.
+- **Participation:** the learner approaches and pulls the physical lever, records the physical input, makes a prediction, and observes the Learning host's local result.
 - **Reflection:** the teacher reacts to the observed result and offers a next challenge. Completion is based on observable interaction/result evidence, not on opening the lesson or clicking a confirmation button.
 
-The first pilot should be the FSM Workbench because its geometry, doorway, stations, and Behavior Lab handoff already exist. A first scripted lesson can dramatize the distinction between a physical input, a semantic request, host authority, and a state-changing effect. It must clearly distinguish the Learning-authored scene from actual FSM_UserIO runtime execution and actual FSM_API Behavior Lab execution.
+The first pilot is the FSM Workbench. Its first reactive slice now includes a deterministic episode model, a scripted world-space guide, a visible demonstration instrument, and a physical lever on the central table. The learner closes the lesson panel, walks within the lever's interaction radius, and presses E. The Learning host records a typed physical-input event before it offers the prediction prompt; only then can the learner predict, submit the semantic request, and observe the local host result. Closing the panel does not end the episode while the learner remains inside the room; physically leaving does. The lever and indicator are Learning-owned presentation and state, not actual FSM_UserIO runtime execution or an FSM_API state transition.
 
 ## Ownership and provenance
 

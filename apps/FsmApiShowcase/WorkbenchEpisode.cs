@@ -6,6 +6,7 @@ public enum WorkbenchEpisodeStage
     Tableau,
     Welcome,
     Hook,
+    Prediction,
     Participation,
     Reflection,
     Completed,
@@ -28,6 +29,7 @@ public sealed class WorkbenchEpisode
     public WorkbenchEpisodeStage Stage { get; private set; } = WorkbenchEpisodeStage.Tableau;
     public bool? PredictedAcceptance { get; private set; }
     public WorkbenchHostOutcome? Outcome { get; private set; }
+    public WorkbenchPhysicalInput? PhysicalInput { get; private set; }
 
     public bool IsComplete => Stage == WorkbenchEpisodeStage.Completed &&
                               Outcome is { RequestAccepted: true, EffectApplied: true };
@@ -39,7 +41,9 @@ public sealed class WorkbenchEpisode
         WorkbenchEpisodeStage.Welcome =>
             "Welcome. You arrived while the demonstration was underway. Watch what happens when a physical input is given meaning.",
         WorkbenchEpisodeStage.Hook =>
-            "A key press is only a device event. Before anything changes, the application needs to know what the learner intends.",
+            "The demonstration is ready. Approach the illuminated lever and pull it; the room will record the physical input before we discuss its meaning.",
+        WorkbenchEpisodeStage.Prediction =>
+            "The lever produced a physical input. Now predict whether the Learning host will accept the semantic request that follows.",
         WorkbenchEpisodeStage.Participation =>
             $"You predicted that the host would {(PredictedAcceptance == true ? "accept" : "reject")} the request. Try the semantic request and inspect the host-owned result.",
         WorkbenchEpisodeStage.Reflection when Outcome is { RequestAccepted: false } =>
@@ -60,6 +64,7 @@ public sealed class WorkbenchEpisode
 
         Stage = WorkbenchEpisodeStage.Welcome;
         PredictedAcceptance = null;
+        PhysicalInput = null;
         Outcome = null;
         return true;
     }
@@ -73,9 +78,24 @@ public sealed class WorkbenchEpisode
         return true;
     }
 
+    public bool RecordPhysicalInput(WorkbenchPhysicalInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (Stage != WorkbenchEpisodeStage.Hook ||
+            !string.Equals(input.ControlId, WorkbenchPhysicalControl.ControlId, StringComparison.Ordinal) ||
+            !float.IsFinite(input.Distance) ||
+            input.Distance < 0 ||
+            input.Distance > WorkbenchPhysicalControl.InteractionRadius)
+            return false;
+
+        PhysicalInput = input;
+        Stage = WorkbenchEpisodeStage.Prediction;
+        return true;
+    }
+
     public bool RecordPrediction(bool expectsAcceptance)
     {
-        if (Stage != WorkbenchEpisodeStage.Hook)
+        if (Stage != WorkbenchEpisodeStage.Prediction || PhysicalInput is null)
             return false;
 
         PredictedAcceptance = expectsAcceptance;
@@ -122,6 +142,10 @@ public sealed class WorkbenchEpisode
     {
         Stage = WorkbenchEpisodeStage.Tableau;
         PredictedAcceptance = null;
+        PhysicalInput = null;
         Outcome = null;
     }
 }
+
+/// <summary>A typed physical interaction observed by the Learning host.</summary>
+public sealed record WorkbenchPhysicalInput(string ControlId, float Distance);

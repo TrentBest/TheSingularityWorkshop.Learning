@@ -26,6 +26,9 @@ public sealed class WorkbenchEpisodeTests
         Assert.False(episode.RecordPrediction(true));
         Assert.True(episode.BeginDemonstration());
         Assert.Equal(WorkbenchEpisodeStage.Hook, episode.Stage);
+        Assert.False(episode.RecordPrediction(true));
+        Assert.True(episode.RecordPhysicalInput(new WorkbenchPhysicalInput(WorkbenchPhysicalControl.ControlId, .5f)));
+        Assert.Equal(WorkbenchEpisodeStage.Prediction, episode.Stage);
         Assert.True(episode.RecordPrediction(true));
         Assert.Equal(WorkbenchEpisodeStage.Participation, episode.Stage);
         Assert.True(episode.PredictedAcceptance);
@@ -111,6 +114,7 @@ public sealed class WorkbenchEpisodeTests
         var episode = new WorkbenchEpisode();
         Assert.True(episode.EnterRoom());
         Assert.True(episode.BeginDemonstration());
+        Assert.True(episode.RecordPhysicalInput(new WorkbenchPhysicalInput(WorkbenchPhysicalControl.ControlId, .5f)));
         Assert.True(episode.RecordPrediction(true));
         return episode;
     }

@@ -290,7 +290,12 @@
                     }
                     else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Hook)
                     {
-                        <p class="episode-prompt">Before sending the request, predict what the Learning host will do with a valid semantic intent.</p>
+                        <p class="episode-prompt">Close this panel, walk to the illuminated lever on the demonstration table, and press E. The control only responds when you are close enough.</p>
+                    }
+                    else if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Prediction)
+                    {
+                        <p class="episode-result">Physical input recorded: @_workbenchEpisode.PhysicalInput?.ControlId · distance @_workbenchEpisode.PhysicalInput?.Distance.ToString("F2", CultureInfo.InvariantCulture) world units.</p>
+                        <p class="episode-prompt">Now predict what the Learning host will do with the semantic request.</p>
                         <div class="episode-actions">
                             <button class="episode-choice" @onclick="() => RecordWorkbenchPrediction(true)">The host may accept it</button>
                             <button class="episode-choice" @onclick="() => RecordWorkbenchPrediction(false)">The host must reject it</button>
@@ -421,6 +426,9 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private bool _classroomOpen;
     private bool _wasInsideWorkbench;
     private bool _workbenchDemoEffectApplied;
+    private bool _workbenchControlEngaged;
+    private ulong _workbenchControlRevision = 1;
+    private int _workbenchControlIndexCount;
     private readonly WorkbenchEpisode _workbenchEpisode = new();
     private ulong _workbenchPropRevision = 1;
     private int _workbenchPropIndexCount;
@@ -750,6 +758,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
                 _workbenchGuideRevision, workbench.X, workbench.Z, _workbenchGuideAttendingLearner);
             _workbenchGuideIndexCount = guideGeometry.Indices.Count;
             _resources.SetGeometry(new VisualizerResourceId(8), guideGeometry);
+            var controlGeometry = WorkbenchPhysicalControl.Create(
+                _workbenchControlRevision, workbench.X, workbench.Z, _workbenchControlEngaged);
+            _workbenchControlIndexCount = controlGeometry.Indices.Count;
+            _resources.SetGeometry(new VisualizerResourceId(9), controlGeometry);
         }
 
         _resources.SetMaterial(new VisualizerResourceId(2), new VisualizerMaterial(1, Vector4.One));
@@ -850,6 +862,8 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             new(new VisualizerResourceId(7), materialId, Matrix4x4.Identity, _workbenchPropIndexCount, 0, 0,
                 VisualizerRepresentation.Near),
             new(new VisualizerResourceId(8), materialId, Matrix4x4.Identity, _workbenchGuideIndexCount, 0, 0,
+                VisualizerRepresentation.Near),
+            new(new VisualizerResourceId(9), materialId, Matrix4x4.Identity, _workbenchControlIndexCount, 0, 0,
                 VisualizerRepresentation.Near)
         };
         var frame = new VisualizerFrame(new VisualizerView(camera, view, projection), commands);
@@ -868,6 +882,11 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     {
         if (IsInsideWorkbench())
         {
+            if (_workbenchEpisode.Stage == WorkbenchEpisodeStage.Hook && IsWorkbenchControlInRange())
+            {
+                _nearbyLabel = "Workbench lever · Press E";
+                return;
+            }
             var station = FindNearbyWorkbenchStation();
             _nearbyLabel = station is null ? "FSM Workbench · Classroom" : station.Prompt;
             return;
@@ -945,16 +964,29 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _workbenchDemoEffectApplied = false;
             if (resetDemonstrationProp)
                 await RefreshWorkbenchDemonstrationProp();
+            if (_workbenchControlEngaged)
+            {
+                _workbenchControlEngaged = false;
+                await RefreshWorkbenchPhysicalControl();
+            }
             _classroomOpen = true;
             _stationOpen = false;
             RecordIntent(new SemanticIntent("Learning.Workbench.Episode.Arrive"));
         }
-        if (!insideWorkbench && _wasInsideWorkbench && _workbenchGuideAttendingLearner)
+        if (!insideWorkbench && _wasInsideWorkbench)
         {
-            _workbenchGuideAttendingLearner = false;
+            if (_workbenchGuideAttendingLearner)
+            {
+                _workbenchGuideAttendingLearner = false;
+                await RefreshWorkbenchGuide();
+            }
             if (_workbenchEpisode.Stage != WorkbenchEpisodeStage.Left)
                 _workbenchEpisode.LeaveRoom();
-            await RefreshWorkbenchGuide();
+            if (_workbenchControlEngaged)
+            {
+                _workbenchControlEngaged = false;
+                await RefreshWorkbenchPhysicalControl();
+            }
         }
         _wasInsideWorkbench = insideWorkbench;
         var now = DateTime.UtcNow;
@@ -1009,6 +1041,11 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
         {
             if (IsInsideWorkbench())
             {
+                if (await TryPullWorkbenchLever())
+                {
+                    await InvokeAsync(StateHasChanged);
+                    return;
+                }
                 var station = FindNearbyWorkbenchStation();
                 if (station is not null)
                     OpenStation(station.Id);
@@ -1240,6 +1277,11 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
             _workbenchDemoEffectApplied = false;
             if (resetDemonstrationProp)
                 await RefreshWorkbenchDemonstrationProp();
+            if (_workbenchControlEngaged)
+            {
+                _workbenchControlEngaged = false;
+                await RefreshWorkbenchPhysicalControl();
+            }
         }
         if (!_workbenchGuideAttendingLearner)
         {
@@ -1251,9 +1293,10 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     }
     private async Task CloseClassroom()
     {
-        _workbenchEpisode.LeaveRoom();
         _classroomOpen = false;
         _wasInsideWorkbench = IsInsideWorkbench();
+        if (!_wasInsideWorkbench)
+            _workbenchEpisode.LeaveRoom();
         if (!_wasInsideWorkbench && _workbenchGuideAttendingLearner)
         {
             _workbenchGuideAttendingLearner = false;
@@ -1264,8 +1307,50 @@ html:has(.campus-world),body:has(.campus-world),#app:has(.campus-world){width:10
     private async Task BeginWorkbenchDemonstration()
     {
         _workbenchDemoEffectApplied = false;
+        _workbenchControlEngaged = false;
         _workbenchEpisode.BeginDemonstration();
         await RefreshWorkbenchDemonstrationProp();
+    }
+
+    private bool IsWorkbenchControlInRange()
+    {
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null) return false;
+        var control = WorkbenchPhysicalControl.WorldPosition(workbench.X, workbench.Z);
+        return WorkbenchPhysicalControl.IsWithinRange(_playerX, _playerZ, control.X, control.Z);
+    }
+
+    private async Task<bool> TryPullWorkbenchLever()
+    {
+        if (_workbenchEpisode.Stage != WorkbenchEpisodeStage.Hook)
+            return false;
+
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null) return false;
+        var control = WorkbenchPhysicalControl.WorldPosition(workbench.X, workbench.Z);
+        var distance = Vector2.Distance(new Vector2(_playerX, _playerZ), new Vector2(control.X, control.Z));
+        var input = new WorkbenchPhysicalInput(WorkbenchPhysicalControl.ControlId, distance);
+        if (!_workbenchEpisode.RecordPhysicalInput(input))
+            return false;
+
+        _workbenchControlEngaged = true;
+        RecordIntent(new SemanticIntent("Learning.Workbench.Control.Pull"));
+        await RefreshWorkbenchPhysicalControl();
+        _classroomOpen = true;
+        return true;
+    }
+
+    private async Task RefreshWorkbenchPhysicalControl()
+    {
+        var workbench = _buildings.FirstOrDefault(item => item.Id == "fsm-bench");
+        if (workbench is null || _visualizer is null) return;
+
+        _workbenchControlRevision++;
+        var geometry = WorkbenchPhysicalControl.Create(
+            _workbenchControlRevision, workbench.X, workbench.Z, _workbenchControlEngaged);
+        _workbenchControlIndexCount = geometry.Indices.Count;
+        _resources.SetGeometry(new VisualizerResourceId(9), geometry);
+        await RenderScene();
     }
 
     private void RecordWorkbenchPrediction(bool expectsAcceptance) =>
